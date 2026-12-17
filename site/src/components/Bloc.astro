@@ -1,0 +1,36 @@
+---
+// The only graphic gesture of the brand: a redaction block.
+// Drawn as an SVG so that its size is an attribute, not an inline style (strict CSP).
+interface Props {
+  /** Width in px (or any SVG length). Defaults to twice the height. */
+  largeur?: number | string;
+  /** Height in px (or any SVG length). Defaults to half the width. */
+  hauteur?: number | string;
+  /** Decorative blocks are hidden from assistive technology (the default). */
+  decoratif?: boolean;
+}
+
+const { largeur, hauteur, decoratif = true } = Astro.props;
+const largeurFinale = largeur ?? (typeof hauteur === 'number' ? hauteur * 2 : 16);
+const hauteurFinale = hauteur ?? (typeof largeur === 'number' ? largeur * 0.5 : 8);
+---
+
+<svg
+  class="bloc"
+  width={largeurFinale}
+  height={hauteurFinale}
+  viewBox="0 0 1 1"
+  preserveAspectRatio="none"
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  <rect width="1" height="1" fill="var(--couleur-marque)"></rect>
+</svg>
+
+<style>
+  .bloc {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+  }
+</style>

@@ -1,0 +1,62 @@
+{
+  "name": "@boardwarden/client",
+  "version": "0.1.0",
+  "description": "Browser and Node client for a Boardwarden server: create a room, join it, receive typed messages.",
+  "keywords": [
+    "boardwarden",
+    "board-game",
+    "boardgame",
+    "party-game",
+    "multiplayer",
+    "turn-based",
+    "boardgame.io",
+    "client",
+    "websocket",
+    "browser"
+  ],
+  "author": "Paul Lerat-Lambert",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@boardwarden/server": "^0.1.0"
+  },
+  "peerDependenciesMeta": {
+    "@boardwarden/server": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@boardwarden/server": "^0.1.0"
+  },
+  "scripts": {
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeraLam/boardwarden.git",
+    "directory": "packages/client"
+  },
+  "bugs": {
+    "url": "https://github.com/LeraLam/boardwarden/issues"
+  },
+  "homepage": "https://github.com/LeraLam/boardwarden/tree/main/packages/client#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "name": "@boardwarden/three",
+  "version": "0.1.0",
+  "description": "three.js building blocks for a Boardwarden board: a grid of cells, pieces and click picking.",
+  "keywords": [
+    "boardwarden",
+    "board-game",
+    "boardgame",
+    "party-game",
+    "multiplayer",
+    "turn-based",
+    "boardgame.io",
+    "three",
+    "threejs",
+    "3d",
+    "grid"
+  ],
+  "author": "Paul Lerat-Lambert",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@types/three": ">=0.160.0",
+    "three": ">=0.160.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "three": "0.187.0"
+  },
+  "scripts": {
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeraLam/boardwarden.git",
+    "directory": "packages/three"
+  },
+  "bugs": {
+    "url": "https://github.com/LeraLam/boardwarden/issues"
+  },
+  "homepage": "https://github.com/LeraLam/boardwarden/tree/main/packages/three#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

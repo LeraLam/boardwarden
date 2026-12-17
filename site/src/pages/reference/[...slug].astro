@@ -1,0 +1,28 @@
+---
+import { getCollection, render } from 'astro:content';
+import Doc from '../../layouts/Doc.astro';
+import { arbreReference, situer } from '../../lib/arbre-reference';
+
+export async function getStaticPaths() {
+  const entrees = await getCollection('reference');
+  const ids = entrees.map((entree) => entree.id);
+  return entrees.map((entree) => ({
+    params: { slug: entree.id },
+    props: { entree, ids },
+  }));
+}
+
+const { entree, ids } = Astro.props;
+const { Content, headings } = await render(entree);
+const lieu = situer(entree.id);
+const titre = headings.find((titre) => titre.depth === 1)?.text ?? entree.id;
+---
+
+<Doc
+  titre={titre}
+  description={`API reference: ${titre}`}
+  headings={headings}
+  arbre={arbreReference(ids, lieu?.module ?? 'core')}
+>
+  <Content />
+</Doc>

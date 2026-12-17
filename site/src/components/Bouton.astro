@@ -1,0 +1,58 @@
+---
+import Bloc from './Bloc.astro';
+
+interface Props {
+  href: string;
+  /** `principale` is filled and ends with the cursor cell; `secondaire` is outlined. */
+  variante?: 'principale' | 'secondaire';
+  /** Set the label in JetBrains Mono 13px (command buttons). */
+  mono?: boolean;
+}
+
+const { href, variante = 'principale', mono = false } = Astro.props;
+---
+
+<a class:list={['bouton', `bouton-${variante}`, { 'bouton-mono': mono }]} href={href}>
+  <slot />
+  {variante === 'principale' && <Bloc largeur={8} hauteur={14} />}
+</a>
+
+<style>
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--rayon-bouton);
+    font-family: var(--police-texte);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  .bouton-principale {
+    background: var(--couleur-action);
+    color: var(--couleur-action-texte);
+  }
+
+  .bouton-principale :global(.bloc rect) {
+    fill: var(--couleur-action-texte);
+  }
+
+  .bouton-secondaire {
+    border-color: var(--couleur-bord);
+    color: var(--couleur-texte);
+  }
+
+  .bouton-secondaire:hover {
+    border-color: var(--couleur-marque);
+  }
+
+  .bouton-mono {
+    font-family: var(--police-mono);
+    font-size: 13px;
+    line-height: 18px;
+  }
+</style>

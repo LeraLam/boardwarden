@@ -1,0 +1,126 @@
+---
+// Diagram 2: the turn cycle, from awaiting to the journal, with the two refusals.
+// Laid out in a column so that the text stays at 24 units (titles 28) of the viewBox.
+const etapes = [
+  { y: 20, appel: 'awaiting(state)', ligne: 'Which seats may act now?' },
+  { y: 160, appel: 'legalActions(state, seat)', ligne: 'Is this action among them?' },
+  { y: 300, appel: 'apply(state, seat, action)', ligne: 'The next state, pure.' },
+  { y: 440, appel: 'journal', ligne: 'version + 1, one line appended' },
+];
+const refus = [
+  { y: 20, code: 'not_awaited' },
+  { y: 160, code: 'illegal_action' },
+];
+---
+
+<div
+  class="schema-conteneur"
+  tabindex="0"
+  role="group"
+  aria-label="Diagram: the turn cycle (scrolls sideways on a narrow screen)"
+>
+  <svg
+    class="schema"
+    viewBox="0 0 1000 560"
+    role="img"
+    aria-labelledby="schema-tour-titre"
+    focusable="false"
+  >
+    <title id="schema-tour-titre">The turn cycle</title>
+    <defs>
+      <marker
+        id="pointe-tour"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto"
+      >
+        <path class="pointe" d="M0 0 L10 5 L0 10 Z"></path>
+      </marker>
+    </defs>
+
+    {etapes.map((etape, i) => (
+      <>
+        <rect class="cadre" x="20" y={etape.y} width="520" height="92" rx="6"></rect>
+        <text class="texte titre" x="40" y={etape.y + 38}>
+          {etape.appel}
+        </text>
+        <text class="doux" x="40" y={etape.y + 74}>
+          {etape.ligne}
+        </text>
+        {i < etapes.length - 1 && (
+          <path
+            class="fleche"
+            d={`M280 ${etape.y + 92} V ${etapes[i + 1]!.y - 3}`}
+            marker-end="url(#pointe-tour)"
+          ></path>
+        )}
+      </>
+    ))}
+
+    <text class="doux" x="296" y="142">
+      yes
+    </text>
+    <text class="doux" x="296" y="282">
+      yes
+    </text>
+
+    {refus.map((cas) => (
+      <>
+        <path class="fleche" d={`M540 ${cas.y + 46} H 657`} marker-end="url(#pointe-tour)"></path>
+        <text class="doux" x="598" y={cas.y + 34} text-anchor="middle">
+          no
+        </text>
+        <rect class="cadre cadre-attention" x="660" y={cas.y} width="300" height="92" rx="6"></rect>
+        <text class="texte titre" x="810" y={cas.y + 56} text-anchor="middle">
+          {cas.code}
+        </text>
+      </>
+    ))}
+  </svg>
+</div>
+
+<style>
+  .schema {
+    width: 100%;
+    height: auto;
+  }
+
+  text {
+    font-family: var(--police-mono);
+    font-size: 24px;
+  }
+
+  .titre {
+    font-size: 28px;
+  }
+
+  .texte {
+    fill: var(--couleur-texte);
+  }
+
+  .doux {
+    fill: var(--couleur-texte-doux);
+  }
+
+  .cadre {
+    fill: var(--couleur-surface);
+    stroke: var(--couleur-bord);
+  }
+
+  .cadre-attention {
+    stroke: var(--couleur-attention);
+  }
+
+  .fleche {
+    fill: none;
+    stroke: var(--couleur-texte-doux);
+    stroke-width: 2;
+  }
+
+  .pointe {
+    fill: var(--couleur-texte-doux);
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+// Game of the Goose: a ribbon of twelve squares (geese on 5 and 9), a pawn, the die.
+// Animated only when `animee` is set, and only if the visitor welcomes motion (exemples.css).
+import '../../styles/exemples.css';
+import Symbole from '../Symbole.astro';
+
+interface Props {
+  animee?: boolean;
+  /** A decorative drawing has no title and is hidden from assistive technology. */
+  decoratif?: boolean;
+}
+
+const { animee = false, decoratif = false } = Astro.props;
+const titre =
+  'Game of the Goose: a pawn walks square by square to the first goose, then hops to the next one';
+const cases = Array.from({ length: 12 }, (_, i) => ({
+  numero: i + 1,
+  x: 20 + i * 58,
+  oie: i + 1 === 5 || i + 1 === 9,
+}));
+---
+
+<svg
+  class:list={['ex-illustration', { 'ex-anime': animee }]}
+  viewBox="0 0 730 200"
+  role={decoratif ? undefined : 'img'}
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  {!decoratif && <title>{titre}</title>}
+  {cases.map((c) => (
+    <g transform={`translate(${c.x} 110)`}>
+      <rect class:list={['ex-case', { 'ex-case-oie': c.oie }]} width="52" height="52" rx="4" />
+      <text class="ex-num" x="6" y="16">
+        {c.numero}
+      </text>
+      {c.oie && (
+        <>
+          <ellipse class="ex-oie-corps" cx="24" cy="38" rx="14" ry="8" />
+          <path class="ex-oie-cou" d="M33 34 Q42 30 38 22" />
+          <circle class="ex-oie-corps" cx="38" cy="20" r="5" />
+          <path class="ex-oie-bec" d="M42 18 L50 20 L42 23 Z" />
+        </>
+      )}
+    </g>
+  ))}
+  <g class="ex-oie-pion">
+    <g class="ex-oie-saut">
+      <g transform="translate(46 108)">
+        <path class="ex-pion-corps" d="M-9 0 H9 L6 -20 H-6 Z" />
+        <circle class="ex-pion-corps" cx="0" cy="-28" r="9" />
+        <rect class="ex-pion-visiere" x="-6" y="-31" width="12" height="5" rx="2.5" />
+        <rect class="ex-pion-marque" x="-4.5" y="-30" width="9" height="3" rx="1.5" />
+      </g>
+    </g>
+  </g>
+  <g class="ex-oie-de">
+    <g transform="translate(640 14)">
+      <Symbole hauteur={56} decoratif />
+    </g>
+  </g>
+</svg>

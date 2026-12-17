@@ -1,0 +1,138 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Bloc from '../../../components/Bloc.astro';
+import Extrait from '../../../components/Extrait.astro';
+import PrecedentSuivant from '../../../components/PrecedentSuivant.astro';
+import Doc from '../../../layouts/Doc.astro';
+import testDeFuite from '../../../../snippets/leak-test.ts?raw';
+import vuePourUnSiege from '../../../../snippets/view-for.ts?raw';
+
+const headings: MarkdownHeading[] = [
+  { depth: 2, slug: 'define-a-view', text: 'Define a view' },
+  { depth: 2, slug: 'test-for-leaks', text: 'Test for leaks' },
+  { depth: 2, slug: 'what-the-client-gets', text: 'What the client gets' },
+];
+---
+
+<Doc
+  titre="Hidden information"
+  description="A seat never receives the whole state: how a view hides what a seat must not know."
+  headings={headings}
+>
+  <h1>Hidden information</h1>
+  <p>
+    A seat never receives the whole state. The server builds a view for each seat, and a value that
+    seat may not know is not hidden by the interface: it is simply not there.
+  </p>
+
+  <h2 id="define-a-view">Define a view</h2>
+  <p>
+    <code>viewFor(state, viewer)</code> is a pure function of the state and of who is looking. It
+    must return plain JSON.
+  </p>
+  <Extrait code={vuePourUnSiege} />
+
+  <aside class="encart">
+    <Bloc largeur={6} hauteur={40} />
+    <p>
+      The <code>non_interference</code> check plays random games. At every state, the view of a seat
+      must equal the view of the same state with everything that seat cannot see scrambled: what a
+      seat does not see cannot influence its view.
+    </p>
+  </aside>
+
+  <h2 id="test-for-leaks">Test for leaks</h2>
+  <Extrait code={testDeFuite} />
+
+  <h2 id="what-the-client-gets">What the client gets</h2>
+  <p>The same state, as each seat receives it. A block is a value that is not there.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Field</th>
+        <th>Seat 0</th>
+        <th>Seat 1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>hand of seat 0</code>
+        </td>
+        <td>
+          <code>[7, K, 2, A]</code>
+        </td>
+        <td>
+          <Bloc largeur={64} hauteur={16} />
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>hand of seat 1</code>
+        </td>
+        <td>
+          <Bloc largeur={64} hauteur={16} />
+        </td>
+        <td>
+          <code>[3, 3, 9, Q]</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>opponent.hidden</code>
+        </td>
+        <td>
+          <code>4</code>
+        </td>
+        <td>
+          <code>4</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>table</code>
+        </td>
+        <td>
+          <code>[3, 9]</code>
+        </td>
+        <td>
+          <code>[3, 9]</code>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>seed</code>
+        </td>
+        <td>
+          <Bloc largeur={64} hauteur={16} />
+        </td>
+        <td>
+          <Bloc largeur={64} hauteur={16} />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <PrecedentSuivant
+    precedent={{ titre: 'How it works', href: '/docs/concepts/how-it-works' }}
+    suivant={{ titre: 'Coming from boardgame.io', href: '/docs/coming-from-boardgame-io' }}
+  />
+</Doc>
+
+<style>
+  .encart {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    margin: 24px 0;
+    padding: 16px 20px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+  }
+
+  .encart p {
+    align-self: center;
+    margin: 0;
+  }
+</style>

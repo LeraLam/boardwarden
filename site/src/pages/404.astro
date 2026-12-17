@@ -1,0 +1,44 @@
+---
+import Bouton from '../components/Bouton.astro';
+import MotCaviarde from '../components/MotCaviarde.astro';
+import Veilleur from '../components/Veilleur.astro';
+import Page from '../layouts/Page.astro';
+---
+
+<Page titre="Page not found" description="This page does not exist or has been redacted.">
+  <section class="introuvable">
+    <div class="mascotte">
+      <Veilleur taille={160} />
+    </div>
+    <h1>404</h1>
+    <p class="texte">
+      This page is <MotCaviarde mot="redacted" />.
+    </p>
+    <Bouton href="/" variante="secondaire">
+      Back home
+    </Bouton>
+  </section>
+</Page>
+
+<style>
+  .introuvable {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding-block: 96px;
+    text-align: center;
+  }
+
+  h1 {
+    font-size: var(--taille-affiche);
+    line-height: var(--hauteur-affiche);
+    letter-spacing: var(--interlettrage-affiche);
+  }
+
+  .texte {
+    font-family: var(--police-mono);
+    font-size: var(--taille-titre-3);
+    line-height: var(--hauteur-titre-3);
+  }
+</style>

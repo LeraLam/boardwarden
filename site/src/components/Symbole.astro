@@ -1,0 +1,42 @@
+---
+// The die: the visible faces are drawn, the hidden face carries a redaction bar.
+interface Props {
+  /** Height (and width) in px, or any SVG length. */
+  hauteur?: number | string;
+  /** Decorative dice are hidden from assistive technology and have no title. */
+  decoratif?: boolean;
+}
+
+const { hauteur = 96, decoratif = false } = Astro.props;
+---
+
+<svg
+  class="symbole"
+  width={hauteur}
+  height={hauteur}
+  viewBox="0 0 96 96"
+  role={decoratif ? undefined : 'img'}
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  {!decoratif && <title>boardwarden</title>}
+  <path d="M48 12 L84 31 L48 50 L12 31 Z" fill="var(--de-face-haute)"></path>
+  <circle cx="48" cy="31" r="4.5" fill="var(--de-points)"></circle>
+  <path d="M12 31 L48 50 V88 L12 69 Z" fill="var(--de-face-cote)"></path>
+  <circle cx="24" cy="50" r="4" fill="var(--de-points)"></circle>
+  <circle cx="36" cy="69" r="4" fill="var(--de-points)"></circle>
+  <path
+    d="M84 31 L48 50 V88 L84 69 Z"
+    fill="var(--de-face-cachee)"
+    stroke="var(--de-face-cote)"
+    stroke-width="2"
+  ></path>
+  <path d="M57.9 56.7 L80.5 44.8 L80.5 55.4 L57.9 67.3 Z" fill="var(--couleur-marque)"></path>
+</svg>
+
+<style>
+  .symbole {
+    display: block;
+    flex: none;
+  }
+</style>

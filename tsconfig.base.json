@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@boardwarden/core": ["./packages/core/src/index.ts"],
+      "@boardwarden/core/testing": ["./packages/core/src/testing/index.ts"],
+      "@boardwarden/server": ["./packages/server/src/index.ts"],
+      "@boardwarden/server/ws": ["./packages/server/src/ws/index.ts"],
+      "@boardwarden/server/testing": ["./packages/server/src/testing/index.ts"],
+      "@boardwarden/store-jsonl": ["./packages/store-jsonl/src/index.ts"],
+      "@boardwarden/replay": ["./packages/replay/src/index.ts"],
+      "@boardwarden/client": ["./packages/client/src/index.ts"],
+      "@boardwarden/three": ["./packages/three/src/index.ts"]
+    }
+  }
+}

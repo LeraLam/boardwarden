@@ -1,0 +1,160 @@
+---
+// Diagram 3: a seeded journal, rebuilt into the same match. The versions run 1, 2, 3...; a rollback
+// has no seat (`{ t: 'rollback', to, version }` in packages/core/src/journal.ts).
+const lignes = [
+  'header',
+  'v1  action    seat 0  draw',
+  'v2  action    seat 1  play K',
+  'v3  rollback → version 1',
+  'v4  action    seat 1  play 2',
+];
+---
+
+<div
+  class="schema-conteneur"
+  tabindex="0"
+  role="group"
+  aria-label="Diagram: a seeded, replayable journal (scrolls sideways on a narrow screen)"
+>
+  <svg
+    class="schema"
+    viewBox="0 0 1000 520"
+    role="img"
+    aria-labelledby="schema-journal-titre"
+    focusable="false"
+  >
+    <title id="schema-journal-titre">A seeded, replayable journal</title>
+    <defs>
+      <marker
+        id="pointe-journal"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto"
+      >
+        <path class="pointe" d="M0 0 L10 5 L0 10 Z"></path>
+      </marker>
+      <marker
+        id="pointe-journal-marque"
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto"
+      >
+        <path class="pointe-marque" d="M0 0 L10 5 L0 10 Z"></path>
+      </marker>
+    </defs>
+
+    <rect class="secret" x="20" y="20" width="150" height="40" rx="3"></rect>
+    <text class="texte titre" x="20" y="96">
+      seed
+    </text>
+    <text class="doux" x="20" y="128">
+      kept apart
+    </text>
+    <text class="doux" x="20" y="156">
+      from the journal
+    </text>
+
+    {lignes.map((ligne, i) => (
+      <>
+        <rect class="cadre" x="270" y={20 + i * 58} width="430" height="48" rx="6"></rect>
+        <text class="texte" x="286" y={52 + i * 58}>
+          {ligne}
+        </text>
+      </>
+    ))}
+
+    <path class="fleche-marque" d="M485 310 V 372" marker-end="url(#pointe-journal-marque)"></path>
+    <text class="texte marque" x="505" y="348">
+      rebuild()
+    </text>
+
+    <rect class="cadre cadre-marque" x="270" y="376" width="430" height="124" rx="6"></rect>
+    <text class="texte titre" x="290" y="418">
+      Match · version 4
+    </text>
+    <text class="doux" x="290" y="454">
+      state identical,
+    </text>
+    <text class="doux" x="290" y="484">
+      provisional []
+    </text>
+
+    <path class="fleche" d="M95 170 V 438 H 268" marker-end="url(#pointe-journal)"></path>
+    <text class="doux" x="112" y="344">
+      the seed goes
+    </text>
+    <text class="doux" x="112" y="372">
+      back in
+    </text>
+  </svg>
+</div>
+
+<style>
+  .schema {
+    width: 100%;
+    height: auto;
+  }
+
+  text {
+    font-family: var(--police-mono);
+    font-size: 24px;
+    white-space: pre;
+  }
+
+  .titre {
+    font-size: 28px;
+  }
+
+  .texte {
+    fill: var(--couleur-texte);
+  }
+
+  .marque {
+    fill: var(--couleur-marque);
+  }
+
+  .doux {
+    fill: var(--couleur-texte-doux);
+  }
+
+  .cadre {
+    fill: var(--couleur-surface);
+    stroke: var(--couleur-bord);
+  }
+
+  .cadre-marque {
+    stroke: var(--couleur-marque);
+  }
+
+  .secret {
+    fill: var(--couleur-marque);
+  }
+
+  .fleche,
+  .fleche-marque {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  .fleche {
+    stroke: var(--couleur-texte-doux);
+  }
+
+  .fleche-marque {
+    stroke: var(--couleur-marque);
+  }
+
+  .pointe {
+    fill: var(--couleur-texte-doux);
+  }
+
+  .pointe-marque {
+    fill: var(--couleur-marque);
+  }
+</style>

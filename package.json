@@ -1,0 +1,39 @@
+{
+  "name": "boardwarden",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "examples/*",
+    "site"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "typecheck": "tsc -p test && tsc -p packages/core --noEmit && tsc -p packages/server --noEmit && tsc -p packages/store-jsonl --noEmit && tsc -p packages/replay --noEmit && tsc -p packages/client --noEmit && tsc -p packages/three --noEmit && tsc -p examples/threejs --noEmit && tsc -p examples/threejs/web && tsc -p examples/goose --noEmit && tsc -p examples/poker --noEmit && tsc -p examples/connect-four --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "build": "tsc -p packages/core/tsconfig.build.json && tsc -p packages/server/tsconfig.build.json && tsc -p packages/store-jsonl/tsconfig.build.json && tsc -p packages/replay/tsconfig.build.json && tsc -p packages/client/tsconfig.build.json && tsc -p packages/three/tsconfig.build.json",
+    "docs:check": "typedoc --tsconfig tsconfig.docs.json",
+    "pack:check": "npm pack --dry-run --workspace @boardwarden/core --workspace @boardwarden/server --workspace @boardwarden/store-jsonl --workspace @boardwarden/replay --workspace @boardwarden/client --workspace @boardwarden/three",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run coverage && npm run docs:check && npm run build && npm run build:examples",
+    "build:examples": "npm run build --workspace @boardwarden/example-threejs",
+    "site:check": "npm run build --workspace site && npm run check --workspace site && tsc -p site/snippets && vitest run --config site/vitest.config.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.7",
+    "@types/ws": "8.18.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "typedoc": "0.28.20",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

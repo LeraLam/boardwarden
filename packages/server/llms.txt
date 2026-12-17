@@ -1,0 +1,16 @@
+# @boardwarden/server
+
+> The server runtime of Boardwarden, for turn-based board games and party games online: rooms, seats, match journals, the wire protocol and its WebSocket transport, with the tools to test a game on it. ESM only, Node.js 22.12 or later.
+
+## Docs
+
+- [README.md](https://github.com/LeraLam/boardwarden/blob/main/packages/server/README.md): what the package exports, how to install it, a whole server, the protocol, the settings
+- [AGENTS.md](https://github.com/LeraLam/boardwarden/blob/main/packages/server/AGENTS.md): how to serve a game and test it on the engine
+- [AGENTS.md of @boardwarden/core](https://github.com/LeraLam/boardwarden/blob/main/packages/core/AGENTS.md): how to write the game the server plays
+- [README.md of @boardwarden/store-jsonl](https://github.com/LeraLam/boardwarden/blob/main/packages/store-jsonl/README.md): storage on disk
+- [Documentation site](https://boardwarden.leralam.ch): guides, examples and the API reference of every package
+- [API reference of @boardwarden/server](https://boardwarden.leralam.ch/reference/server): one page per exported symbol, and links to the references of `@boardwarden/server/ws` and `@boardwarden/server/testing`
+
+## Changes
+
+- [CHANGELOG.md](https://github.com/LeraLam/boardwarden/blob/main/CHANGELOG.md): what changed in each version, with migration notes

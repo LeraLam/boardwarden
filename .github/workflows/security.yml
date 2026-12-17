@@ -1,0 +1,69 @@
+# "security" check: secrets (gitleaks), code (Semgrep), vulnerabilities (Trivy).
+# The tools run from their official images, at an exact tag; Renovate updates them.
+# No secret is needed.
+name: security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # renovate: datasource=docker depName=ghcr.io/gitleaks/gitleaks
+  GITLEAKS_VERSION: v8.30.1
+  # renovate: datasource=docker depName=semgrep/semgrep
+  SEMGREP_VERSION: 1.185.0
+  # renovate: datasource=docker depName=aquasec/trivy
+  TRIVY_VERSION: 0.76.2
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history
+          persist-credentials: false
+      # Scans every reachable commit; reads .gitleaks.toml at the root if there is one.
+      - run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo
+          "ghcr.io/gitleaks/gitleaks:${GITLEAKS_VERSION}"
+          git --redact --verbose --exit-code 1 /repo
+
+  semgrep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: >-
+          docker run --rm -v "$PWD:/src" -w /src
+          "semgrep/semgrep:${SEMGREP_VERSION}"
+          semgrep scan
+          --config p/typescript --config p/nodejs
+          --metrics=off --error --exclude node_modules --exclude dist
+          /src
+
+  trivy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The lockfile and every package.json: no image is built here.
+      - name: File system
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo
+          "aquasec/trivy:${TRIVY_VERSION}"
+          fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed
+          --exit-code 1 /repo

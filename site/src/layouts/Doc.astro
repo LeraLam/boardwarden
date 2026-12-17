@@ -1,0 +1,113 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BarreLaterale, { type Groupe } from '../components/BarreLaterale.astro';
+import SurCettePage from '../components/SurCettePage.astro';
+import Page from './Page.astro';
+
+interface Props {
+  titre: string;
+  description?: string;
+  /** Headings of the article (h2 and h3 feed "On this page"). */
+  headings?: MarkdownHeading[];
+  /** Sidebar tree; the fixed site tree by default. */
+  arbre?: Groupe[];
+}
+
+const arbreFixe: Groupe[] = [
+  {
+    titre: 'Getting started',
+    liens: [{ titre: 'Getting started', href: '/docs/getting-started' }],
+  },
+  {
+    titre: 'Concepts',
+    liens: [
+      { titre: 'How it works', href: '/docs/concepts/how-it-works' },
+      { titre: 'Hidden information', href: '/docs/concepts/hidden-information' },
+    ],
+  },
+  {
+    titre: 'Guides',
+    liens: [{ titre: 'Coming from boardgame.io', href: '/docs/coming-from-boardgame-io' }],
+  },
+  {
+    titre: 'Packages',
+    liens: ['core', 'server', 'store-jsonl', 'replay', 'client', 'three'].map((nom) => ({
+      titre: `@boardwarden/${nom}`,
+      href: `/reference/${nom}`,
+    })),
+  },
+  {
+    titre: 'Reference',
+    liens: [{ titre: 'API reference', href: '/reference' }],
+  },
+];
+
+const { titre, description, headings = [], arbre = arbreFixe } = Astro.props;
+---
+
+<Page titre={titre} description={description}>
+  <div class="doc">
+    <aside class="doc-barre">
+      <BarreLaterale arbre={arbre} />
+    </aside>
+    <article class="doc-article">
+      <slot />
+    </article>
+    <aside class="doc-sommaire">
+      <SurCettePage headings={headings} />
+    </aside>
+  </div>
+</Page>
+
+<style>
+  .doc {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr) 180px;
+    gap: 48px;
+    padding-top: 48px;
+  }
+
+  .doc-barre,
+  .doc-sommaire {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+  }
+
+  .doc-article {
+    min-width: 0;
+  }
+
+  .doc-article :global(h1) {
+    margin-bottom: 24px;
+  }
+
+  .doc-article :global(h2) {
+    margin-top: 48px;
+    margin-bottom: 16px;
+  }
+
+  .doc-article :global(h3) {
+    margin-top: 32px;
+    margin-bottom: 12px;
+  }
+
+  .doc-article :global(p),
+  .doc-article :global(ul),
+  .doc-article :global(ol),
+  .doc-article :global(pre) {
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 960px) {
+    .doc {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .doc-barre,
+    .doc-sommaire {
+      position: static;
+    }
+  }
+</style>

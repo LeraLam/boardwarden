@@ -1,0 +1,65 @@
+---
+// The word mark: "board" in plain letters, "warden" on a redaction block that
+// retracts to the right, in six steps, on hover and focus.
+---
+
+<a class="mot-symbole" href="/" aria-label="boardwarden, home">
+  <span class="mot">board</span>
+  <span class="bloc bloc-mot">
+    <span class="lettres">warden</span>
+  </span>
+</a>
+
+<style>
+  .mot-symbole {
+    display: inline-flex;
+    align-items: stretch;
+    color: var(--couleur-texte);
+    font-family: var(--police-mono);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .bloc-mot {
+    position: relative;
+    overflow: hidden;
+    padding: 0 0.12em;
+  }
+
+  .bloc-mot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--couleur-marque);
+    transform: scaleX(1);
+    transform-origin: right;
+    transition: transform 0.5s steps(6, end);
+  }
+
+  .lettres {
+    position: relative;
+    color: var(--couleur-action-texte);
+    transition: color 0.5s steps(6, end);
+  }
+
+  .mot-symbole:hover .bloc-mot::before,
+  .mot-symbole:focus-visible .bloc-mot::before {
+    transform: scaleX(0);
+  }
+
+  .mot-symbole:hover .lettres,
+  .mot-symbole:focus-visible .lettres {
+    color: var(--couleur-texte);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mot-symbole *,
+    .mot-symbole *::before,
+    .mot-symbole *::after {
+      transition: none;
+      animation: none;
+    }
+  }
+</style>

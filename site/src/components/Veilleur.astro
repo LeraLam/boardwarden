@@ -1,0 +1,37 @@
+---
+// Le Veilleur, the mascot.
+interface Props {
+  /** Height (and width) in px, or any SVG length. */
+  taille?: number | string;
+  /** Decorative mascots are hidden from assistive technology and have no title. */
+  decoratif?: boolean;
+}
+
+const { taille = 120, decoratif = false } = Astro.props;
+---
+
+<svg
+  class="veilleur"
+  width={taille}
+  height={taille}
+  viewBox="0 0 120 120"
+  role={decoratif ? undefined : 'img'}
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  {!decoratif && <title>Le Veilleur, the boardwarden mascot</title>}
+  <circle cx="60" cy="34" r="21" fill="var(--veilleur-corps)"></circle>
+  <rect x="43" y="27" width="34" height="11" rx="5.5" fill="var(--veilleur-visiere)"></rect>
+  <rect x="47" y="30" width="26" height="5" rx="2.5" fill="var(--couleur-marque)"></rect>
+  <rect x="42" y="56" width="36" height="7" rx="2" fill="var(--veilleur-ombre)"></rect>
+  <path d="M47 63 H73 L81 98 H39 Z" fill="var(--veilleur-corps)"></path>
+  <circle cx="60" cy="82" r="4.5" fill="var(--couleur-marque)"></circle>
+  <rect x="32" y="98" width="56" height="12" rx="3" fill="var(--veilleur-corps)"></rect>
+</svg>
+
+<style>
+  .veilleur {
+    display: block;
+    flex: none;
+  }
+</style>

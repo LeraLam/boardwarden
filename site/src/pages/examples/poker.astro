@@ -1,0 +1,71 @@
+---
+import Extrait from '../../components/Extrait.astro';
+import IllustrationPoker from '../../components/exemples/IllustrationPoker.astro';
+import PageJeu from '../../components/exemples/PageJeu.astro';
+import { extraitDe } from '../../lib/extrait-de';
+import { jeux } from '../../lib/jeux';
+import jeuSource from '../../../../examples/poker/src/game.ts?raw';
+import mainsSource from '../../../../examples/poker/src/hands.ts?raw';
+
+const jeu = jeux.find((candidat) => candidat.slug === 'poker')!;
+const etat = extraitDe(jeuSource, 'export interface State {', '}');
+const coup = extraitDe(jeuSource, '  apply: (state, seat, action) => {', '  },');
+const classement = extraitDe(mainsSource, 'export function rankHand(', '}');
+const vue = extraitDe(jeuSource, '  viewFor: (state, viewer) => ({', '  }),');
+const revele = extraitDe(
+  jeuSource,
+  'const isRevealed =',
+  '  isShowdown(state) && state.folded[seat] === false;',
+);
+---
+
+<PageJeu jeu={jeu}>
+  <IllustrationPoker slot="illustration" animee />
+
+  <h2>1 · The rules in one screen</h2>
+  <ul>
+    <li>
+      2 to 6 seats, one deck shuffled with the seeded <code>shuffle</code>, five closed cards each.
+    </li>
+    <li>Every seat pays a 1-chip ante from its 10 chips.</li>
+    <li>
+      One betting round, in seat order: <code>check</code> with nothing to call, <code>bet</code> of
+      1 chip once, then <code>call</code> or <code>fold</code>.
+    </li>
+    <li>
+      When every seat in play has matched the bet, the hands are compared and the best takes the
+      pot.
+    </li>
+    <li>If all seats but one fold, that seat takes the pot and nobody shows anything.</li>
+  </ul>
+
+  <h2>2 · The state</h2>
+  <p>
+    The state holds every hand, so it never leaves the server. Only a view of it is sent, and the
+    hands appear in that view only once the showdown has opened them.
+  </p>
+  <Extrait code={etat} />
+
+  <h2>3 · A move</h2>
+  <p>
+    <code>apply</code> pays, folds or opens a bet, then closes the round when nobody is left to act.
+    Comparing hands comes down to one number per hand, <code>rankHand</code>: the category first,
+    then the ranks that break a tie.
+  </p>
+  <Extrait code={coup} />
+  <Extrait code={classement} />
+
+  <h2>4 · What a seat sees</h2>
+  <p>
+    A seat gets its own hand and, for the others, only the number of cards. The hands of the other
+    seats are absent from the view until the showdown: the check is <code>isRevealed</code>, and a
+    seat that folded never shows.
+  </p>
+  <Extrait code={revele} />
+  <Extrait code={vue} />
+  <p>
+    The game also defines <code>scramble</code>, which redeals every hand the viewer cannot see. The
+    leak tests compare what a seat sees on the real state with what it sees on the scrambled one: if
+    the two views differ, the view leaks.
+  </p>
+</PageJeu>

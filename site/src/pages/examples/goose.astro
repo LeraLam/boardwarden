@@ -1,0 +1,57 @@
+---
+import Extrait from '../../components/Extrait.astro';
+import IllustrationOie from '../../components/exemples/IllustrationOie.astro';
+import PageJeu from '../../components/exemples/PageJeu.astro';
+import { extraitDe } from '../../lib/extrait-de';
+import { jeux } from '../../lib/jeux';
+import source from '../../../../examples/goose/src/game.ts?raw';
+
+const jeu = jeux.find((candidat) => candidat.slug === 'goose')!;
+const etat = extraitDe(source, 'export interface State {', '}');
+const coup = extraitDe(source, 'export function rollDie(', '}');
+const typeVue = extraitDe(source, 'export type View');
+const vue = extraitDe(source, 'viewFor: (state) => {', '  },');
+---
+
+<PageJeu jeu={jeu}>
+  <IllustrationOie slot="illustration" animee />
+
+  <h2>1 · The rules in one screen</h2>
+  <ul>
+    <li>63 squares, 2 to 4 seats, one six-sided die rolled with the seeded generator.</li>
+    <li>
+      The only action is <code>roll</code>: the seat to play never chooses anything else.
+    </li>
+    <li>A goose (9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59) plays the same move again.</li>
+    <li>The bridge on 6 leads to 12; the maze on 42 goes back to 30; death on 58, to the start.</li>
+    <li>
+      The inn (19) skips a turn; the well (31) and the prison (52) hold a seat until another one
+      lands there.
+    </li>
+    <li>The finish is exact: a roll that overshoots 63 bounces back. The first seat on 63 wins.</li>
+  </ul>
+
+  <h2>2 · The state</h2>
+  <p>
+    Everything is plain data: the squares, who is held, who skips, whose turn it is, the last move
+    for the display, and the generator state that draws the die. The generator is part of the state,
+    so the same seed gives the same game.
+  </p>
+  <Extrait code={etat} />
+
+  <h2>3 · A move</h2>
+  <p>
+    <code>rollDie</code> is the whole turn for a given die: it walks the board, resolves every
+    special square it meets, and passes the turn. It is pure and never touches the generator;
+    <code>apply</code> draws the die and calls it.
+  </p>
+  <Extrait code={coup} />
+
+  <h2>4 · What a seat sees</h2>
+  <p>
+    The game has no hidden information, so the view is the whole state minus the generator: a seat
+    that knew the generator could predict every die.
+  </p>
+  <Extrait code={typeVue} />
+  <Extrait code={vue} />
+</PageJeu>

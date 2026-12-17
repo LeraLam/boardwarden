@@ -1,0 +1,78 @@
+---
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '../styles/jetons.css';
+import '../styles/base.css';
+import EnTete from '../components/EnTete.astro';
+import Pied from '../components/Pied.astro';
+
+interface Props {
+  /** Page title; the site name is appended. Left out on the home page. */
+  titre?: string;
+  description?: string;
+}
+
+const {
+  titre,
+  description = 'Boardwarden is a TypeScript foundation for board games: the rules live on the server and every seat gets its own view.',
+} = Astro.props;
+
+const titreComplet = titre === undefined ? 'boardwarden' : `${titre} · boardwarden`;
+const canonique = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique.href} />
+    {/* The redacted die, Night or Day like the page: the media follow the system, and
+         scripts/mode.ts narrows them to the chosen mode. The ICO comes first, as some
+         browsers take the last matching icon. */}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link
+      rel="icon"
+      href="/favicon.svg"
+      type="image/svg+xml"
+      media="not all and (prefers-color-scheme: light)"
+      data-icone="nuit"
+    />
+    <link
+      rel="icon"
+      href="/favicon-jour.svg"
+      type="image/svg+xml"
+      media="(prefers-color-scheme: light)"
+      data-icone="jour"
+    />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* Blocking, same-origin: applies the stored Night / Day choice before the first paint. */}
+    <script is:inline src="/mode-initial.js"></script>
+    {/* Audience measurement (self-hosted Umami, no cookie): the front proxy relays
+         /_mesure/script.js and /_mesure/api/send, so the tracker stays on the site's origin and
+         the CSP stays 'self'. The website id is public. */}
+    <script
+      is:inline
+      defer
+      src="/_mesure/script.js"
+      data-website-id="343ef8e9-e401-4afd-83c6-d6ab7d4f2232"
+    ></script>
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu">
+      Skip to content
+    </a>
+    <EnTete />
+    <main class="contenu" id="contenu">
+      <slot />
+    </main>
+    <Pied />
+    <script>
+      import '../scripts/mode.ts';
+    </script>
+  </body>
+</html>

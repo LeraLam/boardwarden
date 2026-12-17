@@ -1,0 +1,50 @@
+---
+import Extrait from '../../components/Extrait.astro';
+import IllustrationPuissance4 from '../../components/exemples/IllustrationPuissance4.astro';
+import PageJeu from '../../components/exemples/PageJeu.astro';
+import { extraitDe } from '../../lib/extrait-de';
+import { jeux } from '../../lib/jeux';
+import source from '../../../../examples/connect-four/src/game.ts?raw';
+
+const jeu = jeux.find((candidat) => candidat.slug === 'connect-four')!;
+const etat = extraitDe(source, 'export interface State {', '}');
+const coup = extraitDe(source, 'function completesFour(', '}');
+const vue = extraitDe(source, 'viewFor: (state) => state,');
+---
+
+<PageJeu jeu={jeu}>
+  <IllustrationPuissance4 slot="illustration" animee />
+
+  <h2>1 · The rules in one screen</h2>
+  <ul>
+    <li>A grid of 7 columns by 6 rows, two seats; seat 0 plays first.</li>
+    <li>
+      A move is <code>{"{ type: 'drop', column }"}</code>: the token falls to the lowest free row of
+      the column.
+    </li>
+    <li>Four tokens of the same seat in a row, a column or a diagonal win the game.</li>
+    <li>A full grid without a winner is a draw.</li>
+    <li>No randomness: the seed is never used, and the same moves always give the same game.</li>
+  </ul>
+
+  <h2>2 · The state</h2>
+  <p>
+    A grid of 42 cells, row by row from the top, the seat to play and the winner. A cell is a seat
+    or <code>null</code>.
+  </p>
+  <Extrait code={etat} />
+
+  <h2>3 · A move</h2>
+  <p>
+    After a drop, only one question matters: does the new token complete four? The test walks the
+    four directions and counts the tokens of the same seat on both sides of the new one.
+  </p>
+  <Extrait code={coup} />
+
+  <h2>4 · What a seat sees</h2>
+  <p>
+    Nothing is hidden and there is no generator, so the view is the state itself: the same grid for
+    both seats.
+  </p>
+  <Extrait code={vue} />
+</PageJeu>

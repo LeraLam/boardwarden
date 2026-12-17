@@ -1,0 +1,65 @@
+{
+  "name": "@boardwarden/replay",
+  "version": "0.1.0",
+  "description": "Command-line replay of stored Boardwarden matches, and comparison of two versions of a game.",
+  "keywords": [
+    "boardwarden",
+    "board-game",
+    "boardgame",
+    "party-game",
+    "multiplayer",
+    "turn-based",
+    "boardgame.io",
+    "replay",
+    "cli",
+    "regression"
+  ],
+  "author": "Paul Lerat-Lambert",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "boardwarden-replay": "bin/boardwarden-replay.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "@boardwarden/core": "^0.1.0",
+    "@boardwarden/server": "^0.1.0",
+    "@boardwarden/store-jsonl": "^0.1.0"
+  },
+  "devDependencies": {
+    "@boardwarden/core": "^0.1.0",
+    "@boardwarden/server": "^0.1.0",
+    "@boardwarden/store-jsonl": "^0.1.0"
+  },
+  "scripts": {
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeraLam/boardwarden.git",
+    "directory": "packages/replay"
+  },
+  "bugs": {
+    "url": "https://github.com/LeraLam/boardwarden/issues"
+  },
+  "homepage": "https://github.com/LeraLam/boardwarden/tree/main/packages/replay#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

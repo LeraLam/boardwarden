@@ -1,0 +1,35 @@
+---
+// Day mode toggle. The label never changes: aria-pressed (true while Day is on) is kept up to date
+// by scripts/mode.ts.
+---
+
+<button
+  type="button"
+  class="bascule-mode"
+  aria-pressed="false"
+  data-bascule-mode
+  aria-describedby="bascule-mode-aide"
+>
+  Day mode
+</button>
+<span class="visually-hidden" id="bascule-mode-aide">
+  Switches between the night and day colour schemes.
+</span>
+
+<style>
+  .bascule-mode {
+    padding: 6px 12px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-bouton);
+    background: transparent;
+    color: var(--couleur-texte);
+    font-family: var(--police-mono);
+    font-size: var(--taille-code-petit);
+    line-height: var(--hauteur-code-petit);
+    cursor: pointer;
+  }
+
+  .bascule-mode:hover {
+    border-color: var(--couleur-marque);
+  }
+</style>

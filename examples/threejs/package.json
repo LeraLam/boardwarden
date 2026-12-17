@@ -1,0 +1,26 @@
+{
+  "name": "@boardwarden/example-threejs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A two-player tic-tac-toe served by Boardwarden and drawn with three.js.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && vite build",
+    "start": "node dist/server/start.js"
+  },
+  "dependencies": {
+    "@boardwarden/client": "^0.1.0",
+    "@boardwarden/core": "^0.1.0",
+    "@boardwarden/server": "^0.1.0",
+    "@boardwarden/three": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "three": "0.187.0",
+    "vite": "8.4.1"
+  }
+}

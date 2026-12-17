@@ -1,0 +1,24 @@
+---
+// Tic-tac-toe, small and still: the card of the three.js example in the gallery.
+import '../../styles/exemples.css';
+
+interface Props {
+  decoratif?: boolean;
+}
+
+const { decoratif = true } = Astro.props;
+---
+
+<svg
+  class="ex-illustration"
+  viewBox="0 0 200 200"
+  role={decoratif ? undefined : 'img'}
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  {!decoratif && <title>Tic-tac-toe: a three by three grid with crosses and noughts</title>}
+  <path class="ex-trait" d="M72 24 V176 M128 24 V176 M24 72 H176 M24 128 H176" />
+  <path class="ex-croix" d="M36 36 L60 60 M60 36 L36 60 M84 84 L116 116 M116 84 L84 116" />
+  <circle class="ex-rond" cx="100" cy="46" r="14" />
+  <circle class="ex-rond" cx="46" cy="100" r="14" />
+</svg>

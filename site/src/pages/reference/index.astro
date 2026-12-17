@@ -1,0 +1,88 @@
+---
+import { getEntry } from 'astro:content';
+import Doc from '../../layouts/Doc.astro';
+import { arbreReference, modules, nomNpm, paquets } from '../../lib/arbre-reference';
+
+/** The paragraph a module page opens with: the `@packageDocumentation` of its entry point. */
+async function resume(module: string): Promise<string> {
+  const entree = await getEntry('reference', module);
+  const corps = entree?.body ?? '';
+  const [, paragraphe = ''] = corps.split(/\n\n/);
+  return paragraphe.replaceAll('`', '');
+}
+
+const fiches = await Promise.all(
+  paquets.map(async (paquet) => ({
+    paquet,
+    resume: await resume(paquet),
+    sousPoints: modules.filter((module) => module.startsWith(`${paquet}/`)),
+  })),
+);
+---
+
+<Doc
+  titre="API reference"
+  description="Every symbol exported by the six Boardwarden packages, generated from their TSDoc."
+  arbre={arbreReference([], 'core').slice(0, 1)}
+>
+  <h1>API reference</h1>
+  <p>
+    One page per exported symbol of the six packages, generated from their TSDoc each time the site
+    is built.
+  </p>
+  <ul class="paquets">
+    {fiches.map((fiche) => (
+      <li class="paquet">
+        <h2>
+          <a href={`/reference/${fiche.paquet}`}>{nomNpm(fiche.paquet)}</a>
+        </h2>
+        <p>{fiche.resume}</p>
+        {fiche.sousPoints.length > 0 && (
+          <p class="sous-points">
+            Also:
+            {fiche.sousPoints.map((module) => (
+              <a href={`/reference/${module}`}>{nomNpm(module)}</a>
+            ))}
+          </p>
+        )}
+      </li>
+    ))}
+  </ul>
+</Doc>
+
+<style>
+  .paquets {
+    display: grid;
+    gap: 16px;
+    margin: 32px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .paquet {
+    padding: 20px 24px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+  }
+
+  .paquet::before {
+    content: none;
+  }
+
+  .paquet h2 {
+    margin: 0 0 8px;
+    font-size: var(--taille-titre-3);
+    line-height: var(--hauteur-titre-3);
+  }
+
+  .sous-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 8px;
+    color: var(--couleur-texte-doux);
+    font-family: var(--police-mono);
+    font-size: var(--taille-code-petit);
+  }
+</style>

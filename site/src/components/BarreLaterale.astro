@@ -1,0 +1,86 @@
+---
+import Bloc from './Bloc.astro';
+
+export interface Groupe {
+  titre: string;
+  liens: { titre: string; href: string }[];
+}
+
+interface Props {
+  arbre: Groupe[];
+}
+
+const { arbre } = Astro.props;
+/** A path without the `.html` extension and without a trailing slash (`/` stays `/`). */
+function normaliser(chemin: string): string {
+  return chemin.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+}
+
+const chemin = normaliser(Astro.url.pathname);
+---
+
+<nav class="barre-laterale" aria-label="Documentation">
+  {arbre.map((groupe) => (
+    <div class="groupe">
+      <p class="groupe-titre">{groupe.titre}</p>
+      <ul class="groupe-liens">
+        {groupe.liens.map((lien) => {
+          const courant = chemin === normaliser(lien.href);
+          return (
+            <li>
+              <a
+                class:list={['lien', { courant }]}
+                href={lien.href}
+                aria-current={courant ? 'page' : undefined}
+              >
+                {courant && <Bloc largeur={6} hauteur={12} />}
+                {lien.titre}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</nav>
+
+<style>
+  .barre-laterale {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+
+  .groupe-titre {
+    margin-bottom: 8px;
+    color: var(--couleur-texte-doux);
+    font-family: var(--police-texte);
+    font-size: var(--taille-libelle);
+    font-weight: 500;
+    letter-spacing: var(--interlettrage-libelle);
+    line-height: var(--hauteur-libelle);
+    text-transform: uppercase;
+  }
+
+  .groupe-liens {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lien {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    color: var(--couleur-texte-doux);
+    font-size: var(--taille-texte-petit);
+    line-height: var(--hauteur-texte-petit);
+    text-decoration: none;
+  }
+
+  .lien:hover,
+  .courant {
+    color: var(--couleur-texte);
+  }
+</style>

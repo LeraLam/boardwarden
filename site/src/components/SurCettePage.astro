@@ -1,0 +1,58 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const titres = headings.filter((titre) => titre.depth === 2 || titre.depth === 3);
+---
+
+{titres.length > 0 && (
+  <nav class="sur-cette-page" aria-label="On this page">
+    <p class="libelle">On this page</p>
+    <ul class="liste">
+      {titres.map((titre) => (
+        <li class:list={['entree', `niveau-${titre.depth}`]}>
+          <a href={`#${titre.slug}`}>{titre.text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .libelle {
+    margin-bottom: 8px;
+    color: var(--couleur-texte-doux);
+    font-size: var(--taille-libelle);
+    font-weight: 500;
+    letter-spacing: var(--interlettrage-libelle);
+    line-height: var(--hauteur-libelle);
+    text-transform: uppercase;
+  }
+
+  .liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entree a {
+    display: block;
+    padding: 3px 0;
+    color: var(--couleur-texte-doux);
+    font-size: var(--taille-texte-petit);
+    line-height: var(--hauteur-texte-petit);
+    text-decoration: none;
+  }
+
+  .entree a:hover {
+    color: var(--couleur-texte);
+  }
+
+  .niveau-3 {
+    padding-left: 12px;
+  }
+</style>

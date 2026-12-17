@@ -1,0 +1,70 @@
+{
+  "name": "@boardwarden/server",
+  "version": "0.1.0",
+  "description": "Server runtime for turn-based board games and party games online: rooms, seats, WebSocket transport.",
+  "keywords": [
+    "boardwarden",
+    "board-game",
+    "boardgame",
+    "party-game",
+    "multiplayer",
+    "turn-based",
+    "boardgame.io",
+    "game-server",
+    "websocket",
+    "rooms"
+  ],
+  "author": "Paul Lerat-Lambert",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ws": {
+      "types": "./dist/ws/index.d.ts",
+      "default": "./dist/ws/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "AGENTS.md",
+    "llms.txt"
+  ],
+  "dependencies": {
+    "ws": "8.23.1"
+  },
+  "peerDependencies": {
+    "@boardwarden/core": "^0.1.0"
+  },
+  "devDependencies": {
+    "@boardwarden/core": "^0.1.0"
+  },
+  "scripts": {
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeraLam/boardwarden.git",
+    "directory": "packages/server"
+  },
+  "bugs": {
+    "url": "https://github.com/LeraLam/boardwarden/issues"
+  },
+  "homepage": "https://github.com/LeraLam/boardwarden/tree/main/packages/server#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

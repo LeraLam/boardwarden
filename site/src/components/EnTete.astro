@@ -1,0 +1,133 @@
+---
+import paquetCoeur from '../../../packages/core/package.json';
+import { depotGithub } from '../lib/depot';
+import BasculeMode from './BasculeMode.astro';
+import Bloc from './Bloc.astro';
+import Bouton from './Bouton.astro';
+import Logo from './Logo.astro';
+
+const urlNpm = 'https://www.npmjs.com/package/@boardwarden/core';
+const chemin = Astro.url.pathname;
+
+interface Lien {
+  titre: string;
+  href: string;
+  courant: boolean;
+}
+
+const liens: Lien[] = [
+  {
+    titre: 'Docs',
+    href: '/docs/getting-started',
+    courant: chemin.startsWith('/docs') || chemin.startsWith('/reference'),
+  },
+  { titre: 'Examples', href: '/examples', courant: chemin.startsWith('/examples') },
+  { titre: 'GitHub', href: depotGithub, courant: false },
+];
+---
+
+<header class="entete">
+  <div class="contenu entete-contenu">
+    <Logo />
+    <nav class="entete-nav" aria-label="Main">
+      {liens.map((lien) => (
+        <a class="entete-lien" href={lien.href} aria-current={lien.courant ? 'page' : undefined}>
+          {lien.titre}
+          {lien.courant && (
+            <span class="souligne">
+              <Bloc largeur={24} hauteur={3} />
+            </span>
+          )}
+        </a>
+      ))}
+    </nav>
+    <div class="entete-outils">
+      <a class="badge-npm" href={urlNpm}>
+        <span class="badge-npm-nom">npm</span>
+        <span class="badge-npm-version">v{paquetCoeur.version}</span>
+      </a>
+      <Bouton href={urlNpm} mono>
+        npm i @boardwarden/core
+      </Bouton>
+      <BasculeMode />
+    </div>
+  </div>
+</header>
+
+<style>
+  .entete {
+    border-bottom: 1px solid var(--couleur-bord);
+  }
+
+  .entete-contenu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 32px;
+    padding-block: 16px;
+  }
+
+  .entete-nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .entete-lien {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 8px 10px;
+    color: var(--couleur-texte);
+    font-family: var(--police-texte);
+    font-size: var(--taille-texte-petit);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .entete-lien:hover {
+    color: var(--couleur-marque);
+  }
+
+  .souligne {
+    position: absolute;
+    left: 10px;
+    bottom: 0;
+  }
+
+  .entete-outils {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  .badge-npm {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-case);
+    color: var(--couleur-texte);
+    font-family: var(--police-mono);
+    font-size: var(--taille-code-petit);
+    line-height: var(--hauteur-code-petit);
+    text-decoration: none;
+  }
+
+  .badge-npm-nom,
+  .badge-npm-version {
+    padding: 3px 8px;
+  }
+
+  .badge-npm-nom {
+    background: var(--couleur-surface);
+    color: var(--couleur-texte-doux);
+  }
+
+  @media (max-width: 720px) {
+    .entete-outils {
+      margin-left: 0;
+    }
+  }
+</style>

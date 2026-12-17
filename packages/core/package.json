@@ -1,0 +1,57 @@
+{
+  "name": "@boardwarden/core",
+  "version": "0.1.0",
+  "description": "Pure, dependency-free core for turn-based board games and party games online.",
+  "keywords": [
+    "boardwarden",
+    "board-game",
+    "boardgame",
+    "party-game",
+    "multiplayer",
+    "turn-based",
+    "boardgame.io",
+    "game-engine",
+    "rules",
+    "state-machine"
+  ],
+  "author": "Paul Lerat-Lambert",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "AGENTS.md",
+    "llms.txt"
+  ],
+  "scripts": {
+    "prepack": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LeraLam/boardwarden.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/LeraLam/boardwarden/issues"
+  },
+  "homepage": "https://github.com/LeraLam/boardwarden/tree/main/packages/core#readme",
+  "publishConfig": {
+    "access": "public"
+  }
+}

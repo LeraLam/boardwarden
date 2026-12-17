@@ -1,0 +1,17 @@
+{
+  "name": "@boardwarden/example-poker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A simplified five-card showdown poker for 2 to 6 seats, written as a Boardwarden game.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@boardwarden/core": "^0.1.0"
+  }
+}

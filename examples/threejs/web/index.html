@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Boardwarden · three.js</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #1b1d24;
+        color: #eceff4;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+      }
+      canvas {
+        width: min(90vw, 480px);
+        height: min(90vw, 480px);
+        border-radius: 8px;
+        touch-action: manipulation;
+      }
+      button,
+      input {
+        font: inherit;
+        padding: 6px 10px;
+      }
+      #share {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #share input {
+        width: min(70vw, 360px);
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tic-tac-toe</h1>
+    <button id="create" type="button">Create a room</button>
+    <div id="share" hidden>
+      <label for="link">Share this link:</label>
+      <input id="link" type="text" readonly />
+    </div>
+    <p id="status" role="status"></p>
+    <canvas id="board" width="480" height="480" hidden></canvas>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

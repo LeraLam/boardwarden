@@ -1,0 +1,14 @@
+# @boardwarden/core
+
+> The pure core of Boardwarden, for turn-based board games and party games online: the defineGame contract, seeded randomness, the referee and the verification kit. No dependencies, ESM only, Node.js 22.12 or later.
+
+## Docs
+
+- [README.md](https://github.com/LeraLam/boardwarden/blob/main/packages/core/README.md): what the package exports, how to install it, a first game checked by the kit
+- [AGENTS.md](https://github.com/LeraLam/boardwarden/blob/main/packages/core/AGENTS.md): how to write a game that keeps the contract
+- [Documentation site](https://boardwarden.leralam.ch): guides, examples and the API reference of every package
+- [API reference of @boardwarden/core](https://boardwarden.leralam.ch/reference/core): one page per exported symbol, and a link to the reference of `@boardwarden/core/testing`
+
+## Changes
+
+- [CHANGELOG.md](https://github.com/LeraLam/boardwarden/blob/main/CHANGELOG.md): what changed in each version, with migration notes

@@ -1,0 +1,53 @@
+---
+// A word on a redaction block, like the word mark: the block retracts to the right, in six steps,
+// and shows the word. The letters are always in the text, for readers and assistive technology.
+interface Props {
+  mot: string;
+}
+
+const { mot } = Astro.props;
+---
+
+<span class="mot-caviarde">
+  <span class="lettres-caviardees">{mot}</span>
+</span>
+
+<style>
+  .mot-caviarde {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    padding: 0 0.12em;
+  }
+
+  .mot-caviarde::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--couleur-marque);
+    transform: scaleX(1);
+    transform-origin: right;
+    transition: transform 0.5s steps(6, end);
+  }
+
+  .lettres-caviardees {
+    position: relative;
+    color: var(--couleur-action-texte);
+    transition: color 0.5s steps(6, end);
+  }
+
+  .mot-caviarde:hover::before {
+    transform: scaleX(0);
+  }
+
+  .mot-caviarde:hover .lettres-caviardees {
+    color: var(--couleur-texte);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mot-caviarde::before,
+    .lettres-caviardees {
+      transition: none;
+    }
+  }
+</style>

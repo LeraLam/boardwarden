@@ -1,0 +1,19 @@
+---
+import MotSymbole from './MotSymbole.astro';
+import Symbole from './Symbole.astro';
+---
+
+<span class="logo">
+  <Symbole hauteur="1.6em" decoratif />
+  <MotSymbole />
+</span>
+
+<style>
+  /* The die is 1.6 times the height of the block: 36px for a 22.5px word mark. */
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 22.5px;
+  }
+</style>

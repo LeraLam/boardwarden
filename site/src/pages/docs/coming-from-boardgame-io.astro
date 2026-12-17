@@ -1,0 +1,322 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Extrait from '../../components/Extrait.astro';
+import PrecedentSuivant from '../../components/PrecedentSuivant.astro';
+import Doc from '../../layouts/Doc.astro';
+import versionBoardgameIo from '../../../snippets/boardgame-io/race-to-ten.js?raw';
+import versionBoardwarden from '../../../snippets/define-game.ts?raw';
+
+const headings: MarkdownHeading[] = [
+  { depth: 2, slug: 'what-changes', text: 'What changes' },
+  { depth: 2, slug: 'same-game', text: 'The same game, both ways' },
+  { depth: 2, slug: 'notion-by-notion', text: 'Notion by notion' },
+  { depth: 2, slug: 'not-there-yet', text: 'Not there yet' },
+];
+
+/** One row of the mapping table: the notion, how boardgame.io does it, how boardwarden does. */
+interface Correspondance {
+  readonly notion: string;
+  readonly boardgameIo: string;
+  readonly boardwarden: string;
+}
+
+// Written against boardgame.io 0.50 (its documentation, read on 2026-12-16).
+const correspondances: readonly Correspondance[] = [
+  {
+    notion: 'setup',
+    boardgameIo: '<code>setup({ ctx }, setupData)</code> returns <code>G</code>.',
+    boardwarden:
+      '<code>setup({ seed, seats, options })</code> returns the state. <code>parseOptions(raw, seats)</code> validates the options, like <code>validateSetupData</code>.',
+  },
+  {
+    notion: 'moves',
+    boardgameIo: 'Functions that change <code>G</code> in place.',
+    boardwarden:
+      'Actions are plain JSON. <code>apply(state, seat, action)</code> returns a new state and never changes the old one.',
+  },
+  {
+    notion: 'INVALID_MOVE',
+    boardgameIo: 'Returned by a move to refuse it.',
+    boardwarden:
+      'Nothing to return: the server refuses any action that is not in <code>legalActions(state, seat)</code>, before <code>apply</code> runs.',
+  },
+  {
+    notion: 'minPlayers',
+    boardgameIo:
+      '<code>minPlayers</code>, <code>maxPlayers</code>; players are the strings <code>"0"</code>, <code>"1"</code>…',
+    boardwarden:
+      '<code>seats: { min, max }</code>; seats are the numbers <code>0</code> to <code>seats - 1</code>.',
+  },
+  {
+    notion: 'turn',
+    boardgameIo:
+      '<code>turn.order</code>, <code>minMoves</code>, <code>maxMoves</code>, <code>ctx.currentPlayer</code>.',
+    boardwarden:
+      '<code>awaiting(state)</code> lists the seats the game waits for, computed from your state. There is no <code>ctx</code>.',
+  },
+  {
+    notion: 'phases',
+    boardgameIo: '<code>phases</code>, each with its own <code>moves</code> and <code>turn</code>.',
+    boardwarden:
+      'A field of your state, read by <code>legalActions</code> and <code>awaiting</code>.',
+  },
+  {
+    notion: 'stages',
+    boardgameIo: '<code>turn.stages</code>, <code>setStage</code>, <code>endStage</code>.',
+    boardwarden:
+      'The <code>kind</code> of each awaited seat, as in <code>{ seat: 1, kind: "discard" }</code>.',
+  },
+  {
+    notion: 'activePlayers',
+    boardgameIo: '<code>setActivePlayers</code>, <code>ctx.activePlayers</code>.',
+    boardwarden:
+      '<code>awaiting</code> may list several seats; their actions are taken in the order they arrive.',
+  },
+  {
+    notion: 'events',
+    boardgameIo:
+      '<code>endTurn</code>, <code>endPhase</code>, <code>setPhase</code>, <code>endGame</code>.',
+    boardwarden:
+      'Nothing to call: <code>apply</code> returns the next state, and <code>awaiting</code> and <code>result</code> read it.',
+  },
+  {
+    notion: 'endIf',
+    boardgameIo: 'Its return value becomes <code>ctx.gameover</code>.',
+    boardwarden:
+      '<code>result(state)</code>: <code>playing</code>, or <code>over</code> with a <code>ranking</code> (groups of seats, ties allowed) and a <code>reason</code>.',
+  },
+  {
+    notion: 'playerView',
+    boardgameIo: 'Optional; <code>PlayerView.STRIP_SECRETS</code> removes <code>G.secret</code>.',
+    boardwarden:
+      '<code>viewFor(state, viewer)</code>, required, for every seat and for spectators. <code>checkGame</code> from <code>@boardwarden/core/testing</code> looks for leaks.',
+  },
+  {
+    notion: 'random',
+    boardgameIo: '<code>random.D6()</code>, <code>random.Shuffle(deck)</code>.',
+    boardwarden:
+      '<code>seedRng</code>, <code>nextInt</code> and <code>shuffle</code> from <code>@boardwarden/core</code>; the generator state is stored in your state.',
+  },
+  {
+    notion: 'seed',
+    boardgameIo: 'A field of the game object.',
+    boardwarden:
+      'Given by the server for each match, and passed to <code>setup</code> as <code>seed</code>.',
+  },
+  {
+    notion: 'undoable',
+    boardgameIo: '<code>undoable</code> per move, <code>undo()</code> from the client.',
+    boardwarden:
+      '<code>isUndoable(before, seat, action, after)</code>, then <code>undo()</code> from the client. An action that passes the turn is never undoable.',
+  },
+  {
+    notion: 'redo',
+    boardgameIo: '<code>redo()</code> from the client.',
+    boardwarden: 'No equivalent.',
+  },
+  {
+    notion: 'ai.enumerate',
+    boardgameIo: 'Lists the moves a bot may try.',
+    boardwarden:
+      '<code>legalActions</code> already lists them. <code>randomAction</code> picks one, and <code>simulateMatch</code> from <code>@boardwarden/server/testing</code> plays whole matches in tests.',
+  },
+  {
+    notion: 'plugins',
+    boardgameIo: '<code>plugins</code>, such as <code>PluginPlayer</code>.',
+    boardwarden: 'No equivalent: keep that data in your state and your functions.',
+  },
+  {
+    notion: 'chat',
+    boardgameIo: '<code>sendChatMessage</code>, <code>chatMessages</code>.',
+    boardwarden: 'No equivalent.',
+  },
+  {
+    notion: 'onPlayerLeave',
+    boardgameIo: 'A hook run when a player leaves.',
+    boardwarden:
+      '<code>defaultAction(state, seat)</code> is played for a seat that runs out of time, stays disconnected or leaves, as the room is set up.',
+  },
+  {
+    notion: 'Local()',
+    boardgameIo: 'Several players in one browser tab, without a server.',
+    boardwarden:
+      'No local client. <code>startMatch</code>, <code>play</code> and <code>viewOf</code> from <code>@boardwarden/core</code> run a match in memory.',
+  },
+  {
+    notion: 'Client',
+    boardgameIo:
+      '<code>Client</code> from <code>boardgame.io/client</code> or <code>boardgame.io/react</code>.',
+    boardwarden:
+      '<code>connect(options)</code> from <code>@boardwarden/client</code>, in plain JavaScript.',
+  },
+  {
+    notion: 'Server',
+    boardgameIo: '<code>Server({ games: [...], origins })</code>.',
+    boardwarden:
+      '<code>createRuntime({ game, storage })</code> from <code>@boardwarden/server</code>, and <code>attachWebSocket(server, runtime)</code> from <code>@boardwarden/server/ws</code>. One game per runtime.',
+  },
+  {
+    notion: 'db',
+    boardgameIo: 'In memory, <code>FlatFile</code>, or a community adapter.',
+    boardwarden:
+      '<code>memoryStorage()</code>, <code>@boardwarden/store-jsonl</code>, or your own implementation of <code>Storage</code>.',
+  },
+];
+---
+
+<Doc
+  titre="Coming from boardgame.io"
+  description="Port a boardgame.io game to boardwarden: what changes, the same game written both ways, and every notion with its equivalent."
+  headings={headings}
+>
+  <h1>Coming from boardgame.io</h1>
+  <p>
+    This page is for a game written with boardgame.io 0.50. Porting it means rewriting its rules,
+    not converting them: the two libraries do not cut a game the same way. Once the rules are
+    rewritten, most of what boardgame.io offers has an equivalent; what has none is listed at the
+    end.
+  </p>
+
+  <h2 id="what-changes">What changes</h2>
+  <ul>
+    <li>
+      <strong>Moves become actions.</strong> An action is plain JSON, and
+      <code>apply(state, seat, action)</code> returns a new state instead of changing
+      <code>G</code>.
+    </li>
+    <li>
+      <strong>Legal actions are listed, not refused.</strong>
+      <code>legalActions(state, seat)</code> lists every action a seat may play. It replaces both
+      <code>INVALID_MOVE</code> and <code>ai.enumerate</code>.
+    </li>
+    <li>
+      <strong>Turns live in your state.</strong> There is no <code>ctx</code>, no turn order, no
+      phase and no stage: <code>awaiting(state)</code> says which seats must play.
+    </li>
+    <li>
+      <strong>Only the server runs the rules.</strong> A client never runs a move; it receives
+      <code>viewFor(state, seat)</code>, which you must write.
+    </li>
+    <li>
+      <strong>Randomness is replayable.</strong> The server gives a seed to each match, and the
+      generator state is stored in your state, so a journal replays the same draws.
+    </li>
+  </ul>
+
+  <h2 id="same-game">The same game, both ways</h2>
+  <p>Two players add 1 or 2 to a shared total; whoever reaches 10 wins. With boardgame.io:</p>
+  <Extrait code={versionBoardgameIo} lang="js" />
+  <p>With boardwarden:</p>
+  <Extrait code={versionBoardwarden} />
+
+  <h2 id="notion-by-notion">Notion by notion</h2>
+  <div class="table-defilante">
+    <table>
+      <thead>
+        <tr>
+          <th>Notion</th>
+          <th>boardgame.io</th>
+          <th>boardwarden</th>
+        </tr>
+      </thead>
+      <tbody>
+        {correspondances.map(({ notion, boardgameIo, boardwarden }) => (
+          <tr>
+            <td>
+              <code>{notion}</code>
+            </td>
+            <td data-libelle="boardgame.io" set:html={boardgameIo} />
+            <td data-libelle="boardwarden" set:html={boardwarden} />
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="not-there-yet">Not there yet</h2>
+  <p>A game that depends on one of these stays on boardgame.io for now:</p>
+  <ul>
+    <li>
+      No React binding: call <code>@boardwarden/client</code> from your components.
+    </li>
+    <li>No local client that plays several seats in one tab.</li>
+    <li>No plugins, no redo and no chat.</li>
+    <li>No bot that plays a seat on the server.</li>
+    <li>No lobby that lists open rooms.</li>
+    <li>One game per runtime: run one runtime per game, each with its own storage and path.</li>
+  </ul>
+
+  <PrecedentSuivant
+    precedent={{ titre: 'Hidden information', href: '/docs/concepts/hidden-information' }}
+    suivant={{ titre: 'API reference', href: '/reference' }}
+  />
+</Doc>
+
+<style>
+  /* The table follows the width of the article column, not of the window. */
+  .table-defilante {
+    container-type: inline-size;
+  }
+
+  table {
+    table-layout: fixed;
+  }
+
+  th:first-child {
+    width: 22%;
+  }
+
+  th:nth-child(2) {
+    width: 34%;
+  }
+
+  th,
+  td {
+    padding: 10px 12px;
+    vertical-align: top;
+  }
+
+  /* Long names such as @boardwarden/core/testing break instead of widening the table. */
+  td :global(code) {
+    overflow-wrap: anywhere;
+  }
+
+  /* Too narrow for three columns: each row becomes a card, each cell says what it is. */
+  @container (width < 600px) {
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    table,
+    tbody,
+    tr,
+    td {
+      display: block;
+      width: auto;
+    }
+
+    tr {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--couleur-bord);
+    }
+
+    td {
+      padding: 4px 0;
+      border-bottom: 0;
+    }
+
+    td[data-libelle]::before {
+      content: attr(data-libelle);
+      display: block;
+      color: var(--couleur-texte-doux);
+      font-size: var(--taille-libelle);
+      letter-spacing: var(--interlettrage-libelle);
+      line-height: var(--hauteur-libelle);
+      text-transform: uppercase;
+    }
+  }
+</style>

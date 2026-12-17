@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+.superpowers
+package-lock.json
+CODE_OF_CONDUCT.md
+.astro
+.impeccable
+site/src/content/reference

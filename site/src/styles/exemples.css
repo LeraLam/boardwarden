@@ -1,0 +1,603 @@
+/*
+ * Illustrations of the example pages. Every animation lives under
+ * `prefers-reduced-motion: no-preference` and only on an illustration marked `.ex-anime`:
+ * without it, the drawing shows its resting state. No inline style anywhere (strict CSP), so
+ * positions are SVG attributes and moves are classes.
+ */
+
+.ex-illustration {
+  width: 100%;
+  height: auto;
+}
+
+.ex-titre-svg,
+.ex-num,
+.ex-mono {
+  font-family: var(--police-mono);
+}
+
+/* Game of the Goose: the ribbon of squares, the pawn, the die. */
+
+.ex-case {
+  fill: var(--couleur-surface);
+  stroke: var(--couleur-bord);
+  stroke-width: 2;
+}
+
+.ex-case-oie {
+  stroke: var(--couleur-marque);
+}
+
+.ex-num {
+  fill: var(--couleur-texte-doux);
+  font-size: 12px;
+}
+
+.ex-oie-corps {
+  fill: var(--couleur-texte);
+}
+
+.ex-oie-cou {
+  fill: none;
+  stroke: var(--couleur-texte);
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.ex-oie-bec {
+  fill: var(--couleur-attention);
+}
+
+.ex-pion-corps {
+  fill: var(--veilleur-corps);
+}
+
+.ex-pion-visiere {
+  fill: var(--veilleur-visiere);
+}
+
+.ex-pion-marque {
+  fill: var(--couleur-marque);
+}
+
+.ex-oie-pion {
+  transform: translateX(464px);
+}
+
+.ex-oie-de {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Poker: two rows of five cards, and the call that lies between them. */
+
+.ex-carte {
+  fill: var(--couleur-surface);
+  stroke: var(--couleur-bord);
+  stroke-width: 2;
+}
+
+.ex-carte-dos {
+  fill: var(--couleur-marque);
+}
+
+.ex-rang {
+  fill: var(--couleur-texte);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.ex-couleur {
+  fill: var(--couleur-texte-doux);
+  font-size: 13px;
+}
+
+.ex-etiquette {
+  fill: var(--couleur-texte-doux);
+  font-size: 13px;
+  letter-spacing: var(--interlettrage-libelle);
+}
+
+.ex-appel {
+  fill: var(--couleur-surface-2);
+  stroke: var(--couleur-bord);
+  stroke-width: 2;
+}
+
+.ex-appel-texte {
+  fill: var(--couleur-texte);
+  font-size: 15px;
+}
+
+.ex-poker-dos,
+.ex-poker-face {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ex-poker-face {
+  opacity: 0;
+}
+
+/* Connect Four: the board, with holes, in front of the tokens. */
+
+.ex-c4-plateau {
+  fill: var(--couleur-surface-2);
+  stroke: var(--couleur-bord);
+  stroke-width: 2;
+}
+
+.ex-c4-a {
+  fill: var(--couleur-attention);
+}
+
+.ex-c4-b {
+  fill: var(--couleur-texte);
+}
+
+.ex-c4-gagne {
+  fill: var(--couleur-marque);
+}
+
+/* Tic-tac-toe and planned games: small static drawings. */
+
+.ex-trait {
+  fill: none;
+  stroke: var(--couleur-bord);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.ex-croix {
+  fill: none;
+  stroke: var(--couleur-marque);
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+
+.ex-rond {
+  fill: none;
+  stroke: var(--couleur-texte);
+  stroke-width: 6;
+}
+
+.ex-barre {
+  fill: var(--couleur-surface-2);
+}
+
+.ex-barre-marque {
+  fill: var(--couleur-marque);
+  fill-opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Goose, 6 s: four steps to the goose on square 5, then a hop to the goose on square 9. */
+  .ex-anime .ex-oie-pion {
+    animation: ex-oie-marche 6s linear infinite;
+  }
+
+  .ex-anime .ex-oie-saut {
+    animation: ex-oie-saut 6s ease-in-out infinite;
+  }
+
+  .ex-anime .ex-oie-de {
+    animation: ex-oie-de 3s ease-in-out infinite;
+  }
+
+  @keyframes ex-oie-marche {
+    0%,
+    8% {
+      transform: translateX(0);
+      animation-timing-function: steps(4, end);
+    }
+
+    48%,
+    62% {
+      transform: translateX(232px);
+      animation-timing-function: ease-in-out;
+    }
+
+    74%,
+    100% {
+      transform: translateX(464px);
+    }
+  }
+
+  @keyframes ex-oie-saut {
+    0%,
+    62% {
+      transform: translateY(0);
+    }
+
+    68% {
+      transform: translateY(-40px);
+    }
+
+    74%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ex-oie-de {
+    0%,
+    100% {
+      transform: rotate(-9deg);
+    }
+
+    50% {
+      transform: rotate(9deg);
+    }
+  }
+
+  /* Poker, 5 s: the closed hand turns over at the showdown, then closes again. */
+  .ex-anime .ex-poker-dos {
+    animation: ex-poker-dos 5s linear infinite both;
+  }
+
+  .ex-anime .ex-poker-face {
+    animation: ex-poker-face 5s linear infinite both;
+  }
+
+  .ex-anime .ex-poker-c1 {
+    animation-delay: 0.1s;
+  }
+
+  .ex-anime .ex-poker-c2 {
+    animation-delay: 0.2s;
+  }
+
+  .ex-anime .ex-poker-c3 {
+    animation-delay: 0.3s;
+  }
+
+  .ex-anime .ex-poker-c4 {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes ex-poker-dos {
+    0%,
+    38% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    42% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+
+    42.1%,
+    88% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    88.1% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+
+    92%,
+    100% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes ex-poker-face {
+    0%,
+    42% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    42.1% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+
+    46%,
+    80% {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    84% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+
+    84.1%,
+    100% {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+  }
+
+  /* Connect Four, 6 s: eleven tokens fall one cell per step, the diagonal lights up at the end. */
+
+  .ex-anime .ex-c4-jeton-0 {
+    animation:
+      ex-c4-jeton-0 6s linear infinite,
+      ex-c4-allume 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-0 {
+    0%,
+    2% {
+      visibility: hidden;
+      transform: translateY(-336px);
+      animation-timing-function: steps(6, end);
+    }
+
+    8%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-1 {
+    animation: ex-c4-jeton-1 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-1 {
+    0%,
+    9% {
+      visibility: hidden;
+      transform: translateY(-336px);
+      animation-timing-function: steps(6, end);
+    }
+
+    15%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-2 {
+    animation:
+      ex-c4-jeton-2 6s linear infinite,
+      ex-c4-allume 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-2 {
+    0%,
+    16% {
+      visibility: hidden;
+      transform: translateY(-280px);
+      animation-timing-function: steps(5, end);
+    }
+
+    22%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-3 {
+    animation: ex-c4-jeton-3 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-3 {
+    0%,
+    23% {
+      visibility: hidden;
+      transform: translateY(-336px);
+      animation-timing-function: steps(6, end);
+    }
+
+    29%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-4 {
+    animation: ex-c4-jeton-4 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-4 {
+    0%,
+    30% {
+      visibility: hidden;
+      transform: translateY(-336px);
+      animation-timing-function: steps(6, end);
+    }
+
+    36%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-5 {
+    animation: ex-c4-jeton-5 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-5 {
+    0%,
+    37% {
+      visibility: hidden;
+      transform: translateY(-280px);
+      animation-timing-function: steps(5, end);
+    }
+
+    43%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-6 {
+    animation: ex-c4-jeton-6 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-6 {
+    0%,
+    44% {
+      visibility: hidden;
+      transform: translateY(-280px);
+      animation-timing-function: steps(5, end);
+    }
+
+    50%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-7 {
+    animation: ex-c4-jeton-7 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-7 {
+    0%,
+    51% {
+      visibility: hidden;
+      transform: translateY(-336px);
+      animation-timing-function: steps(6, end);
+    }
+
+    57%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-8 {
+    animation:
+      ex-c4-jeton-8 6s linear infinite,
+      ex-c4-allume 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-8 {
+    0%,
+    58% {
+      visibility: hidden;
+      transform: translateY(-224px);
+      animation-timing-function: steps(4, end);
+    }
+
+    64%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-9 {
+    animation: ex-c4-jeton-9 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-9 {
+    0%,
+    65% {
+      visibility: hidden;
+      transform: translateY(-224px);
+      animation-timing-function: steps(4, end);
+    }
+
+    71%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  .ex-anime .ex-c4-jeton-10 {
+    animation:
+      ex-c4-jeton-10 6s linear infinite,
+      ex-c4-allume 6s linear infinite;
+  }
+
+  @keyframes ex-c4-jeton-10 {
+    0%,
+    72% {
+      visibility: hidden;
+      transform: translateY(-168px);
+      animation-timing-function: steps(3, end);
+    }
+
+    78%,
+    96% {
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    100% {
+      visibility: hidden;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes ex-c4-allume {
+    0%,
+    80% {
+      fill: var(--couleur-attention);
+    }
+
+    84%,
+    100% {
+      fill: var(--couleur-marque);
+    }
+  }
+}

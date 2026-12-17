@@ -1,0 +1,261 @@
+/* Light reset and element defaults. Colours and sizes come from jetons.css. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  line-height: var(--hauteur-texte);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--police-mono);
+  font-weight: 500;
+}
+
+h1 {
+  font-size: var(--taille-titre-1);
+  line-height: var(--hauteur-titre-1);
+}
+
+h2 {
+  font-size: var(--taille-titre-2);
+  line-height: var(--hauteur-titre-2);
+}
+
+h3 {
+  font-size: var(--taille-titre-3);
+  line-height: var(--hauteur-titre-3);
+}
+
+h4 {
+  font-size: var(--taille-texte);
+  line-height: var(--hauteur-texte);
+}
+
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Text for screen readers only (clip method). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* A diagram scrolls sideways on a narrow screen instead of shrinking its text. */
+.schema-conteneur {
+  overflow-x: auto;
+}
+
+.schema-conteneur > svg {
+  min-width: 640px;
+}
+
+a {
+  color: var(--couleur-marque);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: var(--police-mono);
+  font-size: var(--taille-code);
+  line-height: var(--hauteur-code);
+}
+
+code {
+  padding: 1px 6px;
+  border-radius: var(--rayon-case);
+  background: var(--couleur-code-fond);
+  color: var(--couleur-code-texte);
+}
+
+pre {
+  margin: 0;
+  max-width: 100%;
+  padding: 16px 20px;
+  overflow-x: auto;
+  border-radius: var(--rayon-carte);
+  background: var(--couleur-code-fond);
+  color: var(--couleur-code-texte);
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Bullet lists: the redaction block stands in for the marker. */
+ul:not([class]) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+ul:not([class]) > li {
+  position: relative;
+  padding-left: 20px;
+}
+
+ul:not([class]) > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 8px;
+  height: 8px;
+  background: var(--couleur-marque);
+}
+
+:focus-visible {
+  outline: 2px solid var(--couleur-marque);
+  outline-offset: 2px;
+}
+
+/* Content width: 1152px of content, centred. */
+.contenu {
+  width: 100%;
+  max-width: 1248px;
+  margin-inline: auto;
+  padding-inline: 48px;
+}
+
+@media (max-width: 720px) {
+  .contenu {
+    padding-inline: 24px;
+  }
+}
+
+/* Syntax highlighting: the code block is dark in both modes, so its colours are fixed. */
+.astro-code .jeton-keyword {
+  color: #7cff9a;
+}
+
+.astro-code .jeton-string,
+.astro-code .jeton-string-expression {
+  color: #ffb454;
+}
+
+.astro-code .jeton-comment,
+.astro-code .jeton-punctuation {
+  color: #9aa0a6;
+}
+
+.astro-code .jeton-function {
+  color: #f3f4f2;
+}
+
+.astro-code .jeton-constant,
+.astro-code .jeton-parameter {
+  color: #c9cdd3;
+}
+
+.astro-code .jeton-link {
+  text-decoration: underline;
+}
+
+/* Tables of the documentation pages. */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--taille-texte-petit);
+  line-height: var(--hauteur-texte-petit);
+}
+
+th,
+td {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--couleur-bord);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  color: var(--couleur-texte-doux);
+  font-size: var(--taille-libelle);
+  font-weight: 500;
+  letter-spacing: var(--interlettrage-libelle);
+  line-height: var(--hauteur-libelle);
+  text-transform: uppercase;
+}
+
+/* Skip link: first element of the page, visible only while it has the focus. */
+.lien-evitement {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 8px 16px;
+  border-radius: var(--rayon-bouton);
+  background: var(--couleur-action);
+  color: var(--couleur-action-texte);
+  font-family: var(--police-mono);
+  font-size: var(--taille-code-petit);
+  line-height: var(--hauteur-code-petit);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.lien-evitement:focus {
+  transform: translateY(0);
+}
+
+/*
+ * Reduced motion: switch every animation and transition off, whatever the component.
+ * The only `!important` of the site: it has to beat the rules of every component, whatever their
+ * specificity, and it only ever shortens motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

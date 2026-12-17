@@ -1,0 +1,15 @@
+---
+// A highlighted code block. The code is the text of a compiled file (`snippets/*.ts`, imported
+// with `?raw`); colours are classes, never inline styles (see lib/surlignage.ts).
+import { Code } from 'astro:components';
+import { classesSansStyle, themeCode } from '../lib/surlignage';
+
+interface Props {
+  code: string;
+  lang?: 'ts' | 'js' | 'sh';
+}
+
+const { code, lang = 'ts' } = Astro.props;
+---
+
+<Code code={code.trim()} lang={lang} theme={themeCode} transformers={[classesSansStyle]} />

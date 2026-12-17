@@ -1,0 +1,189 @@
+# "release" workflow: publishes the six @boardwarden/* packages to npm when a vX.Y.Z tag is pushed,
+# through npm trusted publishing (OIDC), with provenance. No token and no secret: each package
+# trusts this workflow file of this repository on npmjs.com (see PUBLISHING.md).
+#
+# Two jobs. "verify" runs the checks with the devDependencies, packs the six archives and uploads
+# them. "publish" waits for the approval of the "release" environment, then publishes those very
+# archives: it installs and runs no project dependency, and it is the only job that can request the
+# OIDC token.
+name: release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+# Nothing by default: each job asks for what it needs.
+permissions: {}
+
+# One release at a time, whatever the tag, and a run is never cancelled half-way through. GitHub
+# keeps only one run pending per group: with one run in progress and one pending, a third tag
+# cancels the pending one. So push the next tag only after the previous run has finished, and
+# re-run a cancelled run if it happens. `queue: max` is not used: actionlint 1.7.12 rejects it.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # Only the public repository releases: a fork or the private repository never tries.
+    if: github.repository == 'LeraLam/boardwarden'
+    # GitHub-hosted runner, no container: trusted publishing needs a cloud-hosted runner.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Read-only: this job runs the project's dependencies and can never get an OIDC token.
+    # Residual risk (deduction): it still runs the devDependencies, so a compromised one could
+    # alter dist/ before npm pack and compute sums itself; the provenance would attest the publish
+    # run, not this job. Limits: the lockfile (versions, integrity hashes), npm ci --ignore-scripts.
+    permissions:
+      contents: read
+    outputs:
+      # The SHA-256 of the SHA256SUMS file: the publish job checks the archives against it.
+      sums: ${{ steps.pack.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history, to check the tag below.
+          fetch-depth: 0
+          persist-credentials: false
+      # Only a commit already on main is released.
+      - name: Tag on main
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::The tagged commit is not on main: push main first, then re-run this job."
+            exit 1
+          fi
+      # Node 24 bundles npm 11.21; trusted publishing needs npm 11.5.1 or later (the guard checks).
+      # No dependency cache in a release build: a poisoned cache could reach a publishing job.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # No dependency install script runs in a release job.
+      - run: npm ci --ignore-scripts
+      # typecheck, lint, format:check, coverage (with its thresholds), docs:check, build.
+      - run: npm run check
+      # Lists the files of each package: dist, README.md, LICENSE and package.json, plus AGENTS.md
+      # and llms.txt for core and server, and bin for replay.
+      - run: npm run pack:check
+      # An early gate, before anyone is asked to approve: fails unless npm, the tag, the six
+      # versions, their internal references (^X.Y.Z), their repository URLs and the CHANGELOG entry
+      # agree. The publish job runs it again, at publish time, to decide what is left to publish.
+      - name: Guard
+        id: guard
+        run: node scripts/release/release.ts guard "$GITHUB_REF_NAME"
+      # The six archives, in the order of PUBLISHING.md, and the checksum of each. The directory
+      # must exist before npm pack (checked on npm 11.21.3). Without --ignore-scripts, pack would
+      # run the lifecycle scripts of each package.
+      - name: Pack
+        id: pack
+        run: |
+          mkdir tarballs
+          npm pack --ignore-scripts --pack-destination tarballs \
+            --workspace @boardwarden/core \
+            --workspace @boardwarden/server \
+            --workspace @boardwarden/store-jsonl \
+            --workspace @boardwarden/client \
+            --workspace @boardwarden/replay \
+            --workspace @boardwarden/three
+          cd tarballs
+          sha256sum -- *.tgz > SHA256SUMS
+          echo "sums=$(sha256sum SHA256SUMS | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+      # overwrite: lets "Re-run all jobs" upload again (an artifact is immutable); not confirmed
+      # that it is needed. The integrity of the archives does not rest on the artifact: it is
+      # anchored by the sums output of this job.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tarballs
+          path: tarballs/
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
+  publish:
+    needs: verify
+    if: github.repository == 'LeraLam/boardwarden'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # GitHub holds this job until the maintainer approves it in the Actions run.
+    environment: release
+    # The only job with the OIDC token: npm exchanges it for a short-lived publish token and signs
+    # the provenance statement. Nothing else is granted.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Only for scripts/release/release.ts, which uses Node built-ins only. No dependency is
+      # installed or run in this job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No dependency cache in a release build: a poisoned cache could reach the OIDC token.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+          path: tarballs
+      # The archives must be the ones verify packed: the checksum file against the checksum
+      # computed by verify, then every archive against the checksum file.
+      - name: Check the archives
+        env:
+          SUMS: ${{ needs.verify.outputs.sums }}
+        working-directory: tarballs
+        run: |
+          echo "$SUMS  SHA256SUMS" | sha256sum --check --strict
+          sha256sum --check --strict SHA256SUMS
+      # Again, after the approval: decides publish or skip at publish time, so that re-running
+      # this job skips what is already on npm (the outputs of verify would be stale). It fails
+      # unless npm, the tag, the six versions, their internal references (^X.Y.Z), their repository
+      # URLs and the CHANGELOG entry agree; then <package>=publish, or skip when that version is
+      # already on npm with its provenance (only the hand-published 0.1.0 is skipped without one).
+      - name: Guard
+        id: guard
+        run: node scripts/release/release.ts guard "$GITHUB_REF_NAME"
+      # In the order of PUBLISHING.md. After each publish, fail unless npm shows its provenance.
+      - name: Publish @boardwarden/core
+        if: steps.guard.outputs.core == 'publish'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          npm publish "./tarballs/boardwarden-core-$VERSION.tgz" --provenance
+          node scripts/release/release.ts provenance @boardwarden/core "$VERSION"
+      - name: Publish @boardwarden/server
+        if: steps.guard.outputs.server == 'publish'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          npm publish "./tarballs/boardwarden-server-$VERSION.tgz" --provenance
+          node scripts/release/release.ts provenance @boardwarden/server "$VERSION"
+      - name: Publish @boardwarden/store-jsonl
+        if: steps.guard.outputs.store-jsonl == 'publish'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          npm publish "./tarballs/boardwarden-store-jsonl-$VERSION.tgz" --provenance
+          node scripts/release/release.ts provenance @boardwarden/store-jsonl "$VERSION"
+      - name: Publish @boardwarden/client
+        if: steps.guard.outputs.client == 'publish'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          npm publish "./tarballs/boardwarden-client-$VERSION.tgz" --provenance
+          node scripts/release/release.ts provenance @boardwarden/client "$VERSION"
+      - name: Publish @boardwarden/replay
+        if: steps.guard.outputs.replay == 'publish'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          npm publish "./tarballs/boardwarden-replay-$VERSION.tgz" --provenance
+          node scripts/release/release.ts provenance @boardwarden/replay "$VERSION"
+      - name: Publish @boardwarden/three
+        if: steps.guard.outputs.three == 'publish'
+        env:
+          VERSION: ${{ steps.guard.outputs.version }}
+        run: |
+          npm publish "./tarballs/boardwarden-three-$VERSION.tgz" --provenance
+          node scripts/release/release.ts provenance @boardwarden/three "$VERSION"

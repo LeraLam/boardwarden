@@ -1,0 +1,77 @@
+---
+// Five-card showdown poker: the hand of seat 1 is closed (a redaction block as the back of each
+// card), the hand of seat 0 is open, and `viewFor` stands between them.
+import '../../styles/exemples.css';
+
+interface Props {
+  animee?: boolean;
+  decoratif?: boolean;
+}
+
+const { animee = false, decoratif = false } = Astro.props;
+const titre =
+  'Five-card showdown poker: the closed hand of seat 1 turns over at the showdown, then closes again';
+const x = (i: number): number => 172 + i * 78;
+const ferme = [
+  ['Q', 'H'],
+  ['Q', 'S'],
+  ['7', 'D'],
+  ['7', 'C'],
+  ['2', 'H'],
+] as const;
+const ouvert = [
+  ['7', 'C'],
+  ['K', 'S'],
+  ['2', 'D'],
+  ['A', 'H'],
+  ['9', 'S'],
+] as const;
+---
+
+<svg
+  class:list={['ex-illustration', { 'ex-anime': animee }]}
+  viewBox="0 0 720 300"
+  role={decoratif ? undefined : 'img'}
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  {!decoratif && <title>{titre}</title>}
+  <text class="ex-etiquette ex-mono" x="20" y="74">
+    seat 1
+  </text>
+  {ferme.map(([rang, couleur], i) => (
+    <g transform={`translate(${x(i)} 24)`}>
+      <g class={`ex-poker-face ex-poker-c${i}`}>
+        <rect class="ex-carte" width="64" height="92" rx="6" />
+        <text class="ex-rang ex-mono" x="10" y="38">
+          {rang}
+        </text>
+        <text class="ex-couleur ex-mono" x="10" y="58">
+          {couleur}
+        </text>
+      </g>
+      <g class={`ex-poker-dos ex-poker-c${i}`}>
+        <rect class="ex-carte" width="64" height="92" rx="6" />
+        <rect class="ex-carte-dos" x="8" y="8" width="48" height="76" rx="3" />
+      </g>
+    </g>
+  ))}
+  <rect class="ex-appel" x="240" y="128" width="240" height="44" rx="6" />
+  <text class="ex-appel-texte ex-mono" x="360" y="156" text-anchor="middle">
+    viewFor(state, 0)
+  </text>
+  <text class="ex-etiquette ex-mono" x="20" y="234">
+    seat 0
+  </text>
+  {ouvert.map(([rang, couleur], i) => (
+    <g transform={`translate(${x(i)} 184)`}>
+      <rect class="ex-carte" width="64" height="92" rx="6" />
+      <text class="ex-rang ex-mono" x="10" y="38">
+        {rang}
+      </text>
+      <text class="ex-couleur ex-mono" x="10" y="58">
+        {couleur}
+      </text>
+    </g>
+  ))}
+</svg>

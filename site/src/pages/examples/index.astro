@@ -1,0 +1,166 @@
+---
+import IllustrationAVenir from '../../components/exemples/IllustrationAVenir.astro';
+import IllustrationMorpion from '../../components/exemples/IllustrationMorpion.astro';
+import IllustrationOie from '../../components/exemples/IllustrationOie.astro';
+import IllustrationPoker from '../../components/exemples/IllustrationPoker.astro';
+import IllustrationPuissance4 from '../../components/exemples/IllustrationPuissance4.astro';
+import Page from '../../layouts/Page.astro';
+import { jeux, lienDuJeu } from '../../lib/jeux';
+
+const cartes = jeux.map((jeu) => ({ jeu, lien: lienDuJeu(jeu) }));
+---
+
+<Page
+  titre="Examples"
+  description="Games written with Boardwarden: the goose, poker, Connect Four and a three.js board, with their tests."
+>
+  <header class="entete">
+    <h1>Examples</h1>
+    <p class="intro">
+      Every example is a small game with its tests, in the repository. Each one shows a different
+      side of the foundation: dice, hidden hands, a plain grid.
+    </p>
+  </header>
+
+  <div class="grille">
+    {cartes.map(({ jeu, lien }) => (
+      <article class="carte-jeu">
+        <div class="vignette">
+          {jeu.slug === 'goose' && <IllustrationOie decoratif />}
+          {jeu.slug === 'poker' && <IllustrationPoker decoratif />}
+          {jeu.slug === 'connect-four' && <IllustrationPuissance4 decoratif />}
+          {jeu.slug === 'threejs' && <IllustrationMorpion />}
+          {jeu.etat === 'planned' && <IllustrationAVenir />}
+        </div>
+        <div class="corps">
+          <p class:list={['badge', jeu.etat]}>
+            {jeu.etat === 'available' ? 'Available' : 'Planned'}
+          </p>
+          <h2>{lien === undefined ? jeu.nom : <a href={lien}>{jeu.nom}</a>}</h2>
+          <p class="phrase">{jeu.phrase}</p>
+          {jeu.traits.length > 0 && (
+            <ul class="traits">
+              {jeu.traits.map((trait) => (
+                <li>{trait}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </article>
+    ))}
+  </div>
+</Page>
+
+<style>
+  .entete {
+    padding-top: 48px;
+  }
+
+  .intro {
+    max-width: 640px;
+    margin-top: 16px;
+    color: var(--couleur-texte-doux);
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+    margin-block: 48px 96px;
+  }
+
+  .carte-jeu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+  }
+
+  .carte-jeu:has(a:hover) {
+    border-color: var(--couleur-marque);
+  }
+
+  .vignette {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 16 / 9;
+    padding: 16px;
+    background: var(--couleur-fond);
+  }
+
+  .vignette :global(.ex-illustration) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .corps {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+
+  .badge {
+    font-family: var(--police-mono);
+    font-size: var(--taille-libelle);
+    letter-spacing: var(--interlettrage-libelle);
+    line-height: var(--hauteur-libelle);
+    text-transform: uppercase;
+  }
+
+  .badge.available {
+    color: var(--couleur-marque);
+  }
+
+  .badge.planned {
+    color: var(--couleur-texte-doux);
+  }
+
+  h2 {
+    font-size: var(--taille-titre-3);
+    line-height: var(--hauteur-titre-3);
+  }
+
+  h2 a {
+    color: var(--couleur-texte);
+    text-decoration: none;
+  }
+
+  /* The whole card is the target of the title link. */
+  h2 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .phrase {
+    color: var(--couleur-texte-doux);
+    font-size: var(--taille-texte-petit);
+    line-height: var(--hauteur-texte-petit);
+  }
+
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: auto 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .traits li {
+    padding: 2px 10px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-case);
+    font-family: var(--police-mono);
+    font-size: var(--taille-code-petit);
+    line-height: var(--hauteur-code-petit);
+  }
+</style>

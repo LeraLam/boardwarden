@@ -1,0 +1,46 @@
+---
+import { depotGithub } from '../lib/depot';
+import Symbole from './Symbole.astro';
+---
+
+<footer class="pied">
+  <div class="contenu pied-contenu">
+    <Symbole hauteur={28} decoratif />
+    <p class="pied-texte">
+      MIT · <a href={depotGithub}>{depotGithub.replace('https://', '')}</a> ·
+      <a href="https://www.npmjs.com/package/@boardwarden/core">
+        npmjs.com/package/@boardwarden/core
+      </a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    margin-top: 96px;
+    border-top: 1px solid var(--couleur-bord);
+  }
+
+  .pied-contenu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    padding-block: 32px;
+  }
+
+  .pied-texte {
+    color: var(--couleur-texte-doux);
+    font-family: var(--police-mono);
+    font-size: var(--taille-code-petit);
+    line-height: var(--hauteur-code-petit);
+  }
+
+  .pied-texte a {
+    color: var(--couleur-texte-doux);
+  }
+
+  .pied-texte a:hover {
+    color: var(--couleur-marque);
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+// Redacted lines: rows of rounded bars, one in eleven in the brand colour.
+// Generated here, never written by hand.
+const largeurs = [
+  3, 5, 2, 4, 6, 3, 2, 5, 4, 3, 6, 2, 4, 5, 3, 2, 6, 4, 3, 5, 2, 4, 3, 6, 5, 2, 4, 3, 5, 6, 2, 3, 4,
+  5, 2, 6, 3, 4, 5, 2,
+];
+const unite = 14;
+const ecart = 14;
+const largeurTotale = 1200;
+
+interface Barre {
+  x: number;
+  y: number;
+  largeur: number;
+  marque: boolean;
+}
+
+const barres: Barre[] = [];
+let compteur = 0;
+for (let rangee = 0; rangee < 7; rangee++) {
+  const y = 18 + rangee * 32;
+  let x = 12 - (rangee % 3) * 20;
+  while (x < largeurTotale) {
+    const largeur = largeurs[compteur % largeurs.length]! * unite;
+    barres.push({ x, y, largeur, marque: compteur % 11 === 10 });
+    x += largeur + ecart;
+    compteur++;
+  }
+}
+---
+
+<svg
+  class="motif"
+  viewBox="0 0 1200 240"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+>
+  {barres.map((barre) => (
+    <rect
+      x={barre.x}
+      y={barre.y}
+      width={barre.largeur}
+      height="12"
+      rx="2"
+      fill={barre.marque ? 'var(--couleur-marque)' : 'var(--couleur-surface-2)'}
+      fill-opacity={barre.marque ? '0.35' : undefined}
+    />
+  ))}
+</svg>
+
+<style>
+  .motif {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

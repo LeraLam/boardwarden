@@ -1,0 +1,118 @@
+/*
+ * Design tokens, from the Figma file "Boardwarden".
+ * Night is the default. Day is chosen by the `.jour` class (set by the toggle),
+ * or by the system when the visitor has not chosen (`:root:not(.nuit)`).
+ * The Day block and the media query carry the same values: keep them in step
+ * (site/test/jetons.test.ts checks it).
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Night */
+  --couleur-fond: #0b0c0e;
+  --couleur-surface: #1c1f24;
+  --couleur-surface-2: #2a2e35;
+  --couleur-bord: #3a3f47;
+  --couleur-texte: #f3f4f2;
+  --couleur-texte-doux: #9aa0a6;
+  --couleur-marque: #7cff9a;
+  --couleur-action: #7cff9a;
+  --couleur-action-texte: #0b0c0e;
+  --couleur-attention: #ffb454;
+  --couleur-secret: #7cff9a;
+  --couleur-code-fond: #1c1f24;
+  --couleur-code-texte: #c9cdd3;
+  --de-face-haute: #c9cdd3;
+  --de-face-cote: #9aa0a6;
+  --de-points: #0b0c0e;
+  --de-face-cachee: #0b0c0e;
+  --veilleur-corps: #c9cdd3;
+  --veilleur-ombre: #9aa0a6;
+  --veilleur-visiere: #0b0c0e;
+
+  /* Shapes */
+  --rayon-case: 4px;
+  --rayon-carte: 6px;
+  --rayon-bouton: 4px;
+
+  /* Fonts (files come from @fontsource, see Page.astro) */
+  --police-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --police-texte: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale: size / line height / letter spacing */
+  --taille-affiche: 64px;
+  --hauteur-affiche: 70px;
+  --interlettrage-affiche: -0.02em;
+  --taille-titre-1: 44px;
+  --hauteur-titre-1: 52px;
+  --taille-titre-2: 28px;
+  --hauteur-titre-2: 36px;
+  --taille-titre-3: 20px;
+  --hauteur-titre-3: 28px;
+  --taille-texte: 16px;
+  --hauteur-texte: 24px;
+  --taille-texte-petit: 14px;
+  --hauteur-texte-petit: 20px;
+  --taille-libelle: 12px;
+  --hauteur-libelle: 16px;
+  --interlettrage-libelle: 0.08em;
+  --taille-code: 14px;
+  --hauteur-code: 22px;
+  --taille-code-petit: 12px;
+  --hauteur-code-petit: 18px;
+}
+
+/* Day, chosen with the toggle */
+html.jour {
+  color-scheme: light;
+
+  --couleur-fond: #f3f4f2;
+  --couleur-surface: #ffffff;
+  --couleur-surface-2: #e6e8eb;
+  --couleur-bord: #d9dce0;
+  --couleur-texte: #15171a;
+  --couleur-texte-doux: #5c6168;
+  --couleur-marque: #1b7f3f;
+  --couleur-action: #1b7f3f;
+  --couleur-action-texte: #ffffff;
+  --couleur-attention: #ffb454;
+  --couleur-secret: #1b7f3f;
+  --couleur-code-fond: #1c1f24;
+  --couleur-code-texte: #c9cdd3;
+  --de-face-haute: #15171a;
+  --de-face-cote: #2a2e35;
+  --de-points: #f3f4f2;
+  --de-face-cachee: #f3f4f2;
+  --veilleur-corps: #15171a;
+  --veilleur-ombre: #2a2e35;
+  --veilleur-visiere: #f3f4f2;
+}
+
+/* Day, followed from the system while the visitor has not chosen Night */
+@media (prefers-color-scheme: light) {
+  :root:not(.nuit) {
+    color-scheme: light;
+
+    --couleur-fond: #f3f4f2;
+    --couleur-surface: #ffffff;
+    --couleur-surface-2: #e6e8eb;
+    --couleur-bord: #d9dce0;
+    --couleur-texte: #15171a;
+    --couleur-texte-doux: #5c6168;
+    --couleur-marque: #1b7f3f;
+    --couleur-action: #1b7f3f;
+    --couleur-action-texte: #ffffff;
+    --couleur-attention: #ffb454;
+    --couleur-secret: #1b7f3f;
+    --couleur-code-fond: #1c1f24;
+    --couleur-code-texte: #c9cdd3;
+    --de-face-haute: #15171a;
+    --de-face-cote: #2a2e35;
+    --de-points: #f3f4f2;
+    --de-face-cachee: #f3f4f2;
+    --veilleur-corps: #15171a;
+    --veilleur-ombre: #2a2e35;
+    --veilleur-visiere: #f3f4f2;
+  }
+}

@@ -1,0 +1,80 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Bouton from '../../../components/Bouton.astro';
+import PrecedentSuivant from '../../../components/PrecedentSuivant.astro';
+import SchemaJournal from '../../../components/schemas/SchemaJournal.astro';
+import SchemaTour from '../../../components/schemas/SchemaTour.astro';
+import SchemaVues from '../../../components/schemas/SchemaVues.astro';
+import Doc from '../../../layouts/Doc.astro';
+
+const headings: MarkdownHeading[] = [
+  { depth: 2, slug: 'one-state-one-view-per-seat', text: '1 · One state, one view per seat' },
+  { depth: 2, slug: 'the-turn-cycle', text: '2 · The turn cycle' },
+  { depth: 2, slug: 'a-seeded-replayable-journal', text: '3 · A seeded, replayable journal' },
+];
+---
+
+<Doc
+  titre="How it works"
+  description="Three drawings: one view per seat, the turn cycle, and the seeded journal."
+  headings={headings}
+>
+  <h1>How it works</h1>
+  <p>
+    Three drawings. The green block is always the same thing: information the server keeps for
+    itself.
+  </p>
+
+  <h2 id="one-state-one-view-per-seat">1 · One state, one view per seat</h2>
+  <p>
+    The server holds the only full state. <code>viewFor(state, seat)</code> builds what each seat
+    may see; the hidden fields never leave the server.
+  </p>
+  <SchemaVues />
+
+  <h2 id="the-turn-cycle">2 · The turn cycle</h2>
+  <p>
+    The referee asks two questions before it lets <code>apply</code> run. A refusal is an error with
+    a code and a hint, never a silent no-op.
+  </p>
+  <SchemaTour />
+
+  <h2 id="a-seeded-replayable-journal">3 · A seeded, replayable journal</h2>
+  <p>
+    The journal keeps every accepted action, every <code>undo</code> and every <code>rollback</code>{' '}
+    as one line, after a header. With the seed, <code>rebuild()</code> replays the lines into the
+    very same match.
+  </p>
+  <SchemaJournal />
+
+  <section class="appel">
+    <p class="appel-texte">Write your first game in four moves.</p>
+    <Bouton href="/docs/getting-started">Get started</Bouton>
+  </section>
+
+  <PrecedentSuivant
+    precedent={{ titre: 'Getting started', href: '/docs/getting-started' }}
+    suivant={{ titre: 'Hidden information', href: '/docs/concepts/hidden-information' }}
+  />
+</Doc>
+
+<style>
+  .appel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 48px;
+    padding: 24px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+  }
+
+  .appel-texte {
+    font-family: var(--police-mono);
+    font-size: var(--taille-titre-3);
+    line-height: var(--hauteur-titre-3);
+  }
+</style>

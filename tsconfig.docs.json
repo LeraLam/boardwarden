@@ -1,0 +1,45 @@
+// Only for `npm run docs:check`: every public entry point of every package, in one program, and
+// every exported symbol of the six packages must be documented.
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true
+  },
+  "files": [
+    "packages/core/src/index.ts",
+    "packages/core/src/testing/index.ts",
+    "packages/server/src/index.ts",
+    "packages/server/src/ws/index.ts",
+    "packages/server/src/testing/index.ts",
+    "packages/store-jsonl/src/index.ts",
+    "packages/replay/src/index.ts",
+    "packages/client/src/index.ts",
+    "packages/three/src/index.ts"
+  ],
+  "typedocOptions": {
+    "entryPoints": [
+      "packages/core/src/index.ts",
+      "packages/core/src/testing/index.ts",
+      "packages/server/src/index.ts",
+      "packages/server/src/ws/index.ts",
+      "packages/server/src/testing/index.ts",
+      "packages/store-jsonl/src/index.ts",
+      "packages/replay/src/index.ts",
+      "packages/client/src/index.ts",
+      "packages/three/src/index.ts"
+    ],
+    "emit": "none",
+    "validation": { "notDocumented": true },
+    "treatValidationWarningsAsErrors": true,
+    // By default, only the root package (`boardwarden`) would have to be documented.
+    "packagesRequiringDocumentation": [
+      "@boardwarden/core",
+      "@boardwarden/server",
+      "@boardwarden/store-jsonl",
+      "@boardwarden/replay",
+      "@boardwarden/client",
+      "@boardwarden/three"
+    ]
+  }
+}

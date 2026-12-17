@@ -1,0 +1,136 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Extrait from '../../components/Extrait.astro';
+import Doc from '../../layouts/Doc.astro';
+import definirLeJeu from '../../../snippets/define-game.ts?raw';
+import demarrerUnePartie from '../../../snippets/start-match.ts?raw';
+import jouerEtVoir from '../../../snippets/play-and-view.ts?raw';
+
+const headings: MarkdownHeading[] = [
+  { depth: 2, slug: 'install', text: 'Install' },
+  { depth: 2, slug: 'define-the-rules', text: 'Define the rules' },
+  { depth: 2, slug: 'start-a-match', text: 'Start a match' },
+  { depth: 2, slug: 'play-and-look', text: 'Play and look' },
+  { depth: 2, slug: 'next', text: 'Where to next' },
+];
+
+const suites = [
+  {
+    titre: 'Hidden information',
+    texte: 'Give every seat its own view of the match.',
+    href: '/docs/concepts/hidden-information',
+  },
+  {
+    titre: 'Seeded randomness',
+    texte: 'Shuffle and draw in a way a journal can replay.',
+    href: '/reference/core/functions/seedRng',
+  },
+  {
+    titre: '@boardwarden/three',
+    texte: 'Draw a board in the browser with three.js.',
+    href: '/reference/three',
+  },
+];
+---
+
+<Doc
+  titre="Getting started"
+  description="Your first Boardwarden game in four moves: install, define the rules, start a match, play and look."
+  headings={headings}
+>
+  <h1>Your first game in four moves</h1>
+  <p>
+    A game is a handful of pure functions. The referee, the views and the journal come from the
+    package.
+  </p>
+
+  <h2 id="install">Install</h2>
+  <Extrait code="npm i @boardwarden/core" lang="sh" />
+  <p>One package, no runtime dependency. TypeScript types included.</p>
+
+  <h2 id="define-the-rules">Define the rules</h2>
+  <p>
+    <code>defineGame</code> checks the definition and returns it. This one is the whole game: two
+    seats add 1 or 2 to a shared total, and whoever reaches 10 wins.
+  </p>
+  <Extrait code={definirLeJeu} />
+
+  <h2 id="start-a-match">Start a match</h2>
+  <p>
+    A match starts from a seed and a number of seats. The same seed always gives the same match.
+  </p>
+  <Extrait code={demarrerUnePartie} />
+
+  <h2 id="play-and-look">Play and look</h2>
+  <p>
+    <code>play</code> returns a new match, or throws a <code>BoardwardenError</code> with a code
+    such as
+    <code>not_awaited</code> or <code>illegal_action</code>. <code>viewOf</code> returns what one
+    seat is allowed to see.
+  </p>
+  <Extrait code={jouerEtVoir} />
+
+  <h2 id="next">Where to next</h2>
+  <ul class="suites">
+    {suites.map((suite) => (
+      <li class="suite">
+        <a class="suite-lien" href={suite.href}>
+          <span class="suite-titre">{suite.titre}</span>
+          <span class="suite-texte">{suite.texte}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Doc>
+
+<style>
+  .suites {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .suite {
+    padding: 0;
+  }
+
+  .suite::before {
+    content: none;
+  }
+
+  .suite-lien {
+    display: grid;
+    gap: 8px;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+    text-decoration: none;
+  }
+
+  .suite-lien:hover {
+    border-color: var(--couleur-marque);
+  }
+
+  .suite-titre {
+    color: var(--couleur-texte);
+    font-family: var(--police-mono);
+    font-weight: 500;
+  }
+
+  .suite-texte {
+    color: var(--couleur-texte-doux);
+    font-size: var(--taille-texte-petit);
+    line-height: var(--hauteur-texte-petit);
+  }
+
+  @media (max-width: 720px) {
+    .suites {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

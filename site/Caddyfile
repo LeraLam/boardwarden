@@ -1,0 +1,38 @@
+# Static site served by Caddy. Strict content security policy: no inline script or style, no external
+# origin (OWASP ASVS V14.4).
+{
+	admin off
+	auto_https off
+}
+
+# Security headers. Imported in the site block and in handle_errors, because Caddy runs the error
+# routes apart from the normal ones: without the import, the 404 page would be served without them.
+(security_headers) {
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+	import security_headers
+
+	# Hashed assets can be cached for a year.
+	@assets path /_astro/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	# Astro writes one file per route (build.format 'file'): /examples/poker is examples/poker.html.
+	try_files {path} {path}.html {path}/index.html
+	file_server
+
+	handle_errors {
+		import security_headers
+		rewrite * /404.html
+		file_server
+	}
+}

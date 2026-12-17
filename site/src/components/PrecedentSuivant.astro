@@ -1,0 +1,72 @@
+---
+interface Lien {
+  titre: string;
+  href: string;
+}
+
+interface Props {
+  precedent?: Lien;
+  suivant?: Lien;
+}
+
+const { precedent, suivant } = Astro.props;
+---
+
+<nav class="precedent-suivant" aria-label="Previous and next page">
+  {precedent ? (
+    <a class="carte" href={precedent.href}>
+      <span class="sens">Previous</span>
+      <span class="titre">{precedent.titre}</span>
+    </a>
+  ) : (
+    <span></span>
+  )}
+  {suivant && (
+    <a class="carte droite" href={suivant.href}>
+      <span class="sens">Next</span>
+      <span class="titre">{suivant.titre}</span>
+    </a>
+  )}
+</nav>
+
+<style>
+  .precedent-suivant {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 64px;
+  }
+
+  .carte {
+    display: grid;
+    gap: 4px;
+    padding: 16px 20px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+    text-decoration: none;
+  }
+
+  .carte:hover {
+    border-color: var(--couleur-marque);
+  }
+
+  .droite {
+    text-align: right;
+  }
+
+  .sens {
+    color: var(--couleur-texte-doux);
+    font-size: var(--taille-libelle);
+    font-weight: 500;
+    letter-spacing: var(--interlettrage-libelle);
+    line-height: var(--hauteur-libelle);
+    text-transform: uppercase;
+  }
+
+  .titre {
+    color: var(--couleur-texte);
+    font-family: var(--police-mono);
+    font-size: var(--taille-texte);
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+// Connect Four: eleven tokens in the order they were dropped; the last one completes the diagonal
+// of seat 0. The board is drawn over the tokens, with a hole for each cell.
+import '../../styles/exemples.css';
+
+interface Props {
+  animee?: boolean;
+  decoratif?: boolean;
+}
+
+const { animee = false, decoratif = false } = Astro.props;
+
+const titre =
+  'Connect Four: tokens fall column by column until four of seat 0 are aligned on a diagonal';
+const x0 = 64;
+const y0 = 20;
+const cote = 56;
+const colonnes = 7;
+const rangees = 6;
+const centre = (indice: number, origine: number): number => origine + cote / 2 + indice * cote;
+
+/** Row (from the top) and column of each drop, seat 0 first. */
+const coups = [
+  [5, 0],
+  [5, 1],
+  [4, 1],
+  [5, 3],
+  [5, 2],
+  [4, 2],
+  [4, 3],
+  [5, 4],
+  [3, 2],
+  [3, 3],
+  [2, 3],
+] as const;
+const alignes = new Set([0, 2, 8, 10]);
+
+const trous = Array.from({ length: colonnes * rangees }, (_, i) => {
+  const cx = centre(i % colonnes, x0);
+  const cy = centre(Math.floor(i / colonnes), y0);
+  return `M${cx + 24} ${cy} a24 24 0 1 0 -48 0 a24 24 0 1 0 48 0`;
+}).join(' ');
+const plateau = `M${x0} ${y0} h${colonnes * cote} v${rangees * cote} h-${colonnes * cote} Z ${trous}`;
+---
+
+<svg
+  class:list={['ex-illustration', { 'ex-anime': animee }]}
+  viewBox="0 0 520 376"
+  role={decoratif ? undefined : 'img'}
+  aria-hidden={decoratif ? 'true' : undefined}
+  focusable="false"
+>
+  {!decoratif && <title>{titre}</title>}
+  {coups.map(([rangee, colonne], i) => (
+    <circle
+      class:list={[
+        'ex-c4-jeton',
+        `ex-c4-jeton-${i}`,
+        i % 2 === 0 ? 'ex-c4-a' : 'ex-c4-b',
+        { 'ex-c4-gagne': alignes.has(i) },
+      ]}
+      cx={centre(colonne, x0)}
+      cy={centre(rangee, y0)}
+      r="26"
+    />
+  ))}
+  <path class="ex-c4-plateau" d={plateau} fill-rule="evenodd" />
+</svg>

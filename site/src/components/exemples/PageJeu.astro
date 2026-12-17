@@ -1,0 +1,181 @@
+---
+// The frame shared by the three game pages: header, illustration, then the four numbered
+// sections (the default slot), the "Try it" box and the links to the neighbouring games.
+import PrecedentSuivant from '../PrecedentSuivant.astro';
+import Page from '../../layouts/Page.astro';
+import { depotGithub } from '../../lib/depot';
+import { dossierGithub, jeuxAvecPage, type Jeu } from '../../lib/jeux';
+
+interface Props {
+  jeu: Jeu;
+}
+
+const { jeu } = Astro.props;
+const rang = jeuxAvecPage.findIndex((candidat) => candidat.slug === jeu.slug);
+const avant = jeuxAvecPage[rang - 1];
+const apres = jeuxAvecPage[rang + 1];
+const tous = { titre: 'All examples', href: '/examples' };
+const lien = (voisin: Jeu) => ({ titre: voisin.nom, href: `/examples/${voisin.slug}` });
+const commandes = [
+  `git clone ${depotGithub}.git`,
+  'cd boardwarden',
+  'npm ci',
+  `npm test -- examples/${jeu.slug}`,
+];
+---
+
+<Page titre={jeu.nom} description={jeu.phrase}>
+  <header class="entete">
+    <p class="fil">
+      <a class="fil-lien" href="/examples">
+        Examples
+      </a>
+    </p>
+    <h1>{jeu.nom}</h1>
+    <p class="phrase">{jeu.phrase}</p>
+    <ul class="traits">
+      {jeu.traits.map((trait) => (
+        <li>{trait}</li>
+      ))}
+    </ul>
+    <p class="liens">
+      <a class="lien-source" href={dossierGithub(jeu.slug)}>
+        Source on GitHub
+      </a>
+      <code>npm test -- examples/{jeu.slug}</code>
+    </p>
+  </header>
+
+  <figure class="scene">
+    <slot name="illustration" />
+  </figure>
+
+  <div class="sections">
+    <slot />
+  </div>
+
+  <section class="essayer">
+    <h2>Try it</h2>
+    <div class="commandes">
+      {commandes.map((commande) => (
+        <p>
+          <code>{commande}</code>
+        </p>
+      ))}
+    </div>
+  </section>
+
+  <PrecedentSuivant
+    precedent={avant === undefined ? tous : lien(avant)}
+    suivant={apres === undefined ? tous : lien(apres)}
+  />
+</Page>
+
+<style>
+  .entete {
+    padding-top: 48px;
+  }
+
+  .fil {
+    margin-bottom: 12px;
+    font-family: var(--police-mono);
+    font-size: var(--taille-texte-petit);
+  }
+
+  .fil-lien,
+  .lien-source {
+    display: inline-block;
+    min-height: 32px;
+    padding: 6px 0;
+  }
+
+  .phrase {
+    max-width: 640px;
+    margin-top: 16px;
+    color: var(--couleur-texte-doux);
+    font-size: 18px;
+    line-height: 28px;
+  }
+
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .traits li {
+    padding: 4px 12px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-case);
+    font-family: var(--police-mono);
+    font-size: var(--taille-code-petit);
+    line-height: var(--hauteur-code-petit);
+  }
+
+  .liens {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .scene {
+    margin: 40px 0 0;
+    padding: 24px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+  }
+
+  .scene :global(.ex-illustration) {
+    max-height: 420px;
+    margin-inline: auto;
+  }
+
+  .sections :global(h2) {
+    margin-top: 56px;
+    margin-bottom: 16px;
+  }
+
+  .sections :global(p),
+  .sections :global(ul),
+  .sections :global(pre) {
+    max-width: 800px;
+    margin-bottom: 16px;
+  }
+
+  /* A line of prose stays around 72 characters; code blocks keep the wider column. */
+  .sections :global(p),
+  .sections :global(ul) {
+    max-width: 72ch;
+  }
+
+  .sections :global(li + li) {
+    margin-top: 8px;
+  }
+
+  .essayer {
+    margin-top: 56px;
+    padding: 24px;
+    border: 1px solid var(--couleur-bord);
+    border-radius: var(--rayon-carte);
+    background: var(--couleur-surface);
+  }
+
+  .essayer h2 {
+    margin-bottom: 16px;
+  }
+
+  /* A long command wraps instead of widening the page on a phone. */
+  .commandes code {
+    overflow-wrap: anywhere;
+  }
+
+  .commandes p + p {
+    margin-top: 8px;
+  }
+</style>

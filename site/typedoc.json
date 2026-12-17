@@ -1,0 +1,29 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": [
+    "../packages/core/src/index.ts",
+    "../packages/core/src/testing/index.ts",
+    "../packages/server/src/index.ts",
+    "../packages/server/src/ws/index.ts",
+    "../packages/server/src/testing/index.ts",
+    "../packages/store-jsonl/src/index.ts",
+    "../packages/replay/src/index.ts",
+    "../packages/client/src/index.ts",
+    "../packages/three/src/index.ts"
+  ],
+  "tsconfig": "../tsconfig.docs.json",
+  "plugin": ["typedoc-plugin-markdown"],
+  "out": "src/content/reference",
+  "entryPointStrategy": "resolve",
+  "outputFileStrategy": "members",
+  "hidePageHeader": true,
+  "hideBreadcrumbs": true,
+  "useCodeBlocks": true,
+  "expandParameters": true,
+  "gitRevision": "main",
+  "disableSources": true,
+  "readme": "none",
+  "excludeExternals": true,
+  "validation": { "notDocumented": true },
+  "treatValidationWarningsAsErrors": true
+}

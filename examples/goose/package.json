@@ -1,0 +1,14 @@
+{
+  "name": "@boardwarden/example-goose",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Game of the Goose as a Boardwarden game: 63 squares, 2 to 4 seats, one die.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@boardwarden/core": "^0.1.0"
+  }
+}
